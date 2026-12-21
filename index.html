@@ -493,7 +493,7 @@
         document.getElementById('studioLogoBox').innerHTML = `<img src="${c.logo_url}" class="w-full h-full object-cover" />`;
       }
 
-      const waDuena = (c.whatsapp_duena || '').replace(/[^\d]/g, '');
+      const waDuena = String(c.whatsapp_duena || '').replace(/[^\d]/g, '');
       document.getElementById('headerWaBtn').href = `https://wa.me/${waDuena}?text=${encodeURIComponent('¡Hola Panacea! Quería hacer una consulta sobre tratamientos y turnos 😊')}`;
       document.getElementById('btnAskGiftCard').href = `https://wa.me/${waDuena}?text=${encodeURIComponent('¡Hola! Quiero consultar para regalar una Gift Card / Experiencia Panacea 🎁')}`;
 
@@ -782,7 +782,7 @@
         localStorage.setItem('panacea_client_wa', wa);
         document.getElementById('lookupWa').value = wa;
 
-        const waDuena = (STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
+        const waDuena = String(STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
         const msg = `¡Hola ${STATE.config.nombre_estudio}! ✨ Acabo de solicitar un turno:\n\n` +
           `👤 *Paciente:* ${nombre}\n` +
           `🌿 *Tratamiento:* ${s.Nombre}\n` +
@@ -970,7 +970,7 @@
 
     function formatDateAR(iso) {
       if (!iso) return '-';
-      const [y, m, d] = iso.split('-');
+      const [y, m, d] = String(iso).split('-');
       return `${d}/${m}/${y}`;
     }
 
