@@ -34,25 +34,18 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- ==================== PANTALLA DE LOGIN POR PIN ==================== -->
+  <!-- ==================== LOGIN POR PIN ==================== -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-stone-200/70 space-y-5 text-center fade-in">
-      <div class="w-14 h-14 rounded-2xl bg-brand text-white mx-auto flex items-center justify-center font-editorial italic text-3xl font-bold shadow">
-        P
-      </div>
+      <div class="w-14 h-14 rounded-2xl bg-brand text-white mx-auto flex items-center justify-center font-editorial italic text-3xl font-bold shadow">P</div>
       <div>
         <h1 class="font-editorial italic text-3xl font-bold text-stone-900">Panel Panacea</h1>
         <p class="text-xs text-stone-500 mt-1">Ingresá tu PIN personal para acceder según tu rol</p>
       </div>
-
       <div class="space-y-3">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full text-center tracking-[0.5em] text-2xl font-bold rounded-2xl border border-stone-200 py-3.5 focus:outline-none focus:border-[var(--brand)]" onkeydown="if(event.key==='Enter') doLogin()" />
-        <button id="btnLogin" onclick="doLogin()" class="w-full bg-brand text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition">
-          Ingresar al Sistema
-        </button>
+        <button id="btnLogin" onclick="doLogin()" class="w-full bg-brand text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition">Ingresar al Sistema</button>
       </div>
-
-      <!-- Accesos rápidos para pruebas / demo -->
       <div class="pt-3 border-t border-stone-100 space-y-2">
         <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Acceso rápido Demo</p>
         <div class="grid grid-cols-3 gap-1.5 text-[11px]">
@@ -61,17 +54,16 @@
           <button onclick="quickLogin('3333')" class="py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 font-semibold text-stone-700">Prof. (3333)</button>
         </div>
       </div>
-
       <a href="index.html" class="inline-flex items-center gap-1 text-xs text-stone-400 hover:text-brand">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al Turnero de Pacientes
       </a>
     </div>
   </div>
 
-  <!-- ==================== APP PRINCIPAL ADMIN ==================== -->
+  <!-- ==================== APP ADMIN ==================== -->
   <div id="adminApp" class="hidden min-h-screen flex flex-col max-w-5xl mx-auto bg-[#faf7f4] shadow-xl">
 
-    <!-- TOP HEADER -->
+    <!-- HEADER -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200/80 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center font-editorial italic text-xl font-bold shrink-0">P</div>
@@ -90,43 +82,42 @@
       </div>
     </header>
 
-    <!-- MENÚ DE NAVEGACIÓN POR ROLES (MOBILE-FIRST SCROLLABLE) -->
+    <!-- NAVEGACIÓN POR ROLES -->
     <nav id="adminNav" class="sticky top-[61px] z-20 bg-white border-b border-stone-200/70 px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar"></nav>
 
-    <!-- CONTENIDO DE MÓDULOS -->
     <main class="flex-1 p-4 pb-20 space-y-5">
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 1: AGENDA & SEÑAS                                     -->
+      <!-- 1. AGENDA + BLOQUEO RÁPIDO + SEMÁFORO DE AUSENTISMO          -->
       <!-- ============================================================ -->
       <section id="tabAgenda" class="space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-editorial text-2xl font-bold text-stone-900">Agenda de Turnos</h2>
-            <p class="text-xs text-stone-500">Confirmá señas, avisá por WhatsApp en 1 clic o completá sesiones.</p>
+            <p class="text-xs text-stone-500">Señas, semáforo de ausentismo, protocolos por WhatsApp y bloqueos.</p>
           </div>
-          <button onclick="openModalTurno()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Turno
-          </button>
+          <div class="flex gap-1.5">
+            <button id="btnBloqueoAgenda" onclick="openModalBloqueos()" class="bg-stone-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i> Bloquear
+            </button>
+            <button onclick="openModalTurno()" class="bg-brand text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Turno
+            </button>
+          </div>
         </div>
 
-        <!-- KPIs Rápidos -->
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-white rounded-2xl p-3 border border-stone-200/70">
-            <p class="text-[10px] font-bold uppercase text-stone-400">Turnos Hoy</p>
-            <p id="kpiHoy" class="text-xl font-extrabold text-stone-900 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3 border border-amber-200/80 bg-amber-50/40">
-            <p class="text-[10px] font-bold uppercase text-amber-700">Pend. Seña</p>
-            <p id="kpiPend" class="text-xl font-extrabold text-amber-700 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3 border border-emerald-200/80 bg-emerald-50/40">
-            <p class="text-[10px] font-bold uppercase text-emerald-700">Confirmados</p>
-            <p id="kpiConf" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
-          </div>
+          <div class="bg-white rounded-2xl p-3 border border-stone-200/70"><p class="text-[10px] font-bold uppercase text-stone-400">Turnos Hoy</p><p id="kpiHoy" class="text-xl font-extrabold text-stone-900 mt-0.5">0</p></div>
+          <div class="bg-white rounded-2xl p-3 border border-amber-200/80 bg-amber-50/40"><p class="text-[10px] font-bold uppercase text-amber-700">Pend. Seña</p><p id="kpiPend" class="text-xl font-extrabold text-amber-700 mt-0.5">0</p></div>
+          <div class="bg-white rounded-2xl p-3 border border-emerald-200/80 bg-emerald-50/40"><p class="text-[10px] font-bold uppercase text-emerald-700">Confirmados</p><p id="kpiConf" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p></div>
         </div>
 
-        <!-- Filtros Agenda -->
+        <!-- Resumen Bloqueos Activos -->
+        <div id="bloqueosBanner" class="hidden bg-stone-100 border border-stone-200 rounded-2xl p-3 text-xs flex items-center justify-between gap-2">
+          <span id="bloqueosSummary" class="text-stone-700 font-medium"></span>
+          <button onclick="openModalBloqueos()" class="text-brand font-bold shrink-0">Gestionar</button>
+        </div>
+
         <div class="bg-white rounded-2xl p-3 border border-stone-200/70 flex flex-wrap gap-2 items-center">
           <input type="date" id="fltAgendaFecha" onchange="renderAgenda()" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-semibold" />
           <select id="fltAgendaEstado" onchange="renderAgenda()" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-semibold bg-white">
@@ -134,83 +125,121 @@
             <option value="Pendiente Seña">Pendiente Seña</option>
             <option value="Confirmado">Confirmado</option>
             <option value="Completado">Completado</option>
+            <option value="No Asistió">No Asistió</option>
             <option value="Cancelado">Cancelado</option>
           </select>
-          <button onclick="document.getElementById('fltAgendaFecha').value=''; renderAgenda();" class="text-xs font-semibold text-brand px-2">Ver todas las fechas</button>
+          <button onclick="document.getElementById('fltAgendaFecha').value=''; renderAgenda();" class="text-xs font-semibold text-brand px-2">Todas las fechas</button>
         </div>
 
         <div id="agendaList" class="space-y-3"></div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 2: PACIENTES, FICHAS CLÍNICAS Y RADAR DE SEGUIMIENTO  -->
+      <!-- 2. PACIENTES, FICHAS, SEMÁFORO Y EVOLUCIÓN DE MEDIDAS        -->
       <!-- ============================================================ -->
       <section id="tabPacientes" class="hidden space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-editorial text-2xl font-bold text-stone-900">Pacientes & Fichas</h2>
-            <p class="text-xs text-stone-500">Historial, fotos Antes/Después, packs y radar de mantenimiento.</p>
+            <h2 class="font-editorial text-2xl font-bold text-stone-900">Pacientes, Fichas & Medidas</h2>
+            <p class="text-xs text-stone-500">Historial clínico, fotos Antes/Después, antropometría y semáforo de asistencia.</p>
           </div>
           <button onclick="openModalPaciente()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Nueva Paciente
           </button>
         </div>
 
-        <!-- Radar Automático de Sesiones / Services por vencer -->
         <div id="radarBox" class="hidden bg-orange-50 border border-orange-200 rounded-3xl p-4 space-y-2.5">
-          <div class="flex items-center gap-2 text-brand">
-            <i data-lucide="radar" class="w-4 h-4"></i>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider">Radar de Seguimiento (Les toca nueva sesión)</h3>
-          </div>
+          <div class="flex items-center gap-2 text-brand"><i data-lucide="radar" class="w-4 h-4"></i><h3 class="text-xs font-extrabold uppercase tracking-wider">Radar de Seguimiento (Les toca nueva sesión)</h3></div>
           <div id="radarList" class="space-y-2"></div>
         </div>
 
-        <input id="searchPac" type="text" oninput="renderPacientes()" placeholder="Buscar paciente por nombre, WhatsApp o tratamiento..." class="w-full bg-white rounded-2xl border border-stone-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand)]" />
+        <div class="flex gap-2">
+          <input id="searchPac" type="text" oninput="renderPacientes()" placeholder="Buscar por nombre, WhatsApp, código referido..." class="flex-1 bg-white rounded-2xl border border-stone-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand)]" />
+          <select id="fltSemaforo" onchange="renderPacientes()" class="bg-white rounded-2xl border border-stone-200 px-3 text-xs font-bold">
+            <option value="Todos">🚦 Todos</option>
+            <option value="Verde">🟢 Verde</option>
+            <option value="Amarillo">🟡 Amarillo</option>
+            <option value="Rojo">🔴 Rojo</option>
+          </select>
+        </div>
         <div id="pacientesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 3: CAJA, REPORTES Y GRÁFICOS                          -->
+      <!-- 3. OBRAS SOCIALES (KINESIOLOGÍA)                             -->
+      <!-- ============================================================ -->
+      <section id="tabObrasSociales" class="hidden space-y-4 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-editorial text-2xl font-bold text-stone-900">Obras Sociales (Kinesiología)</h2>
+            <p class="text-xs text-stone-500">Control de órdenes, autorizaciones, coseguros y cobros pendientes.</p>
+          </div>
+          <button onclick="openModalObraSocial()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm">+ Nueva Orden</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 border border-amber-200"><p class="text-[10px] font-bold uppercase text-amber-700">A Cobrar OS</p><p id="kpiOsPend" class="text-lg font-extrabold text-amber-700 mt-0.5">$0</p></div>
+          <div class="bg-white rounded-2xl p-3 border border-emerald-200"><p class="text-[10px] font-bold uppercase text-emerald-700">Cobrado OS</p><p id="kpiOsCob" class="text-lg font-extrabold text-emerald-700 mt-0.5">$0</p></div>
+          <div class="bg-white rounded-2xl p-3 border border-stone-200"><p class="text-[10px] font-bold uppercase text-stone-500">Órdenes Act.</p><p id="kpiOsCount" class="text-lg font-extrabold text-stone-900 mt-0.5">0</p></div>
+        </div>
+
+        <div id="obrasSocialesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 4. CAJA, ARQUEO DIARIO Y GRÁFICOS                            -->
       <!-- ============================================================ -->
       <section id="tabCaja" class="hidden space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-editorial text-2xl font-bold text-stone-900">Caja & Reportes</h2>
-            <p class="text-xs text-stone-500">Control diario de ingresos, egresos y gráficos de rendimiento.</p>
+            <h2 class="font-editorial text-2xl font-bold text-stone-900">Caja, Arqueo & Reportes</h2>
+            <p class="text-xs text-stone-500">Ingresos, egresos, cierre diario de caja y gráficos de rendimiento.</p>
           </div>
           <button onclick="openModalCaja()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Registrar Movimiento
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Movimiento
           </button>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-white rounded-2xl p-3.5 border border-emerald-200">
-            <p class="text-[10px] font-bold uppercase text-emerald-700">Ingresos</p>
-            <p id="kpiIngresos" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5">$0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-red-200">
-            <p class="text-[10px] font-bold uppercase text-red-600">Egresos</p>
-            <p id="kpiEgresos" class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5">$0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-stone-200">
-            <p class="text-[10px] font-bold uppercase text-stone-500">Balance Neto</p>
-            <p id="kpiBalance" class="text-lg sm:text-xl font-extrabold text-stone-900 mt-0.5">$0</p>
-          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-200"><p class="text-[10px] font-bold uppercase text-emerald-700">Ingresos</p><p id="kpiIngresos" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5">$0</p></div>
+          <div class="bg-white rounded-2xl p-3.5 border border-red-200"><p class="text-[10px] font-bold uppercase text-red-600">Egresos</p><p id="kpiEgresos" class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5">$0</p></div>
+          <div class="bg-white rounded-2xl p-3.5 border border-stone-200"><p class="text-[10px] font-bold uppercase text-stone-500">Balance Neto</p><p id="kpiBalance" class="text-lg sm:text-xl font-extrabold text-stone-900 mt-0.5">$0</p></div>
         </div>
 
-        <!-- GRÁFICOS DE VENTAS Y TURNOS -->
+        <!-- CIERRE / ARQUEO DE CAJA DIARIO -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand">🧾 Cierre / Arqueo de Caja Diario</h3>
+              <p class="text-[11px] text-stone-500">Compará el saldo del sistema contra la plata real en cajón y cuentas.</p>
+            </div>
+            <input type="date" id="arqFecha" onchange="calcArqueoPreview()" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-bold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-stone-50 rounded-2xl p-3 space-y-2">
+              <div class="flex justify-between"><span class="font-semibold text-stone-600">Efectivo Sistema:</span><strong id="arqEfecSist" class="text-stone-900">$0</strong></div>
+              <input id="arqEfecReal" type="number" oninput="calcArqueoPreview()" placeholder="Efectivo contado real $" class="w-full bg-white rounded-xl border border-stone-200 px-3 py-2 text-xs font-bold" />
+              <div class="flex justify-between"><span>Diferencia Efectivo:</span><strong id="arqEfecDiff">$0</strong></div>
+            </div>
+            <div class="bg-stone-50 rounded-2xl p-3 space-y-2">
+              <div class="flex justify-between"><span class="font-semibold text-stone-600">Digital Sistema (MP/Transf):</span><strong id="arqDigSist" class="text-stone-900">$0</strong></div>
+              <input id="arqDigReal" type="number" oninput="calcArqueoPreview()" placeholder="Saldo digital real $" class="w-full bg-white rounded-xl border border-stone-200 px-3 py-2 text-xs font-bold" />
+              <div class="flex justify-between"><span>Diferencia Digital:</span><strong id="arqDigDiff">$0</strong></div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="arqObs" placeholder="Observaciones del cierre (opcional)" class="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs" />
+            <button onclick="saveArqueo()" class="bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">Guardar Cierre Diario</button>
+          </div>
+          <div id="arqueosHistList" class="pt-2 border-t border-stone-100 space-y-1.5"></div>
+        </div>
+
+        <!-- GRÁFICOS -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Ingresos vs Egresos</h3>
-            <div class="h-52"><canvas id="chartFinanzas"></canvas></div>
-          </div>
-          <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Turnos por Tratamiento</h3>
-            <div class="h-52"><canvas id="chartTurnos"></canvas></div>
-          </div>
+          <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm"><h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Ingresos vs Egresos</h3><div class="h-52"><canvas id="chartFinanzas"></canvas></div></div>
+          <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm"><h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Turnos por Tratamiento</h3><div class="h-52"><canvas id="chartTurnos"></canvas></div></div>
         </div>
 
-        <!-- Historial de Caja -->
         <div class="bg-white rounded-3xl p-4 border border-stone-200/70 space-y-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Últimos Movimientos</h3>
           <div id="cajaList" class="divide-y divide-stone-100"></div>
@@ -218,50 +247,52 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 4: EQUIPO Y LIQUIDACIÓN DE COMISIONES                 -->
+      <!-- 5. EQUIPO Y COMISIONES                                       -->
       <!-- ============================================================ -->
       <section id="tabEquipo" class="hidden space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="equipoTitle" class="font-editorial text-2xl font-bold text-stone-900">Equipo & Comisiones</h2>
-            <p class="text-xs text-stone-500">Liquidación automática por sesiones completadas y directorio de WhatsApp/Email.</p>
+            <p class="text-xs text-stone-500">Liquidación automática mensual y directorio WhatsApp/Email.</p>
           </div>
           <button id="btnAddEmpleado" onclick="openModalEmpleado()" class="hidden bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm inline-flex items-center gap-1.5">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Agregar Profesional
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Agregar
           </button>
         </div>
-
         <div class="bg-white rounded-2xl p-3 border border-stone-200/70 flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-stone-600">Mes de Liquidación:</span>
           <input type="month" id="fltComisionMes" onchange="renderEquipo()" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-semibold" />
         </div>
-
         <div id="equipoList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 5: INSUMOS, REVENTA Y PROVEEDORES                     -->
+      <!-- 6. STOCK, PROVEEDORES Y MINI-TIENDA SKINCARE                 -->
       <!-- ============================================================ -->
       <section id="tabStock" class="hidden space-y-5 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-editorial text-2xl font-bold text-stone-900">Insumos & Proveedores</h2>
-            <p class="text-xs text-stone-500">Alertas de stock mínimo, venta directa skincare y pedidos por WhatsApp.</p>
+            <h2 class="font-editorial text-2xl font-bold text-stone-900">Stock, Tienda & Proveedores</h2>
+            <p class="text-xs text-stone-500">Pedidos online de skincare, alertas de stock mínimo y proveedores.</p>
           </div>
           <div class="flex gap-2">
-            <button onclick="openModalInsumo()" class="bg-brand text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm">+ Insumo</button>
+            <button onclick="openModalInsumo()" class="bg-brand text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm">+ Insumo/Prod</button>
             <button onclick="openModalProveedor()" class="bg-stone-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm">+ Proveedor</button>
           </div>
         </div>
 
-        <!-- Alertas Stock Bajo -->
+        <!-- PEDIDOS MINI-TIENDA SKINCARE -->
+        <div class="bg-white rounded-3xl p-4 border border-orange-200/80 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand">🛍️ Reservas de Mini-Tienda Skincare</h3>
+          <div id="pedidosTiendaList" class="space-y-2"></div>
+        </div>
+
         <div id="lowStockBanner" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-700 font-semibold flex items-center gap-2">
-          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-          <span id="lowStockText"></span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span id="lowStockText"></span>
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Stock de Insumos y Reventa</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Insumos y Productos Skincare</h3>
           <div id="insumosList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
@@ -272,148 +303,149 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 6: SPOTS PUBLICITARIOS, GIFT CARDS, CUMPLES Y ESPERA  -->
+      <!-- 7. MARKETING: SPOTS, ASESOR INTERACTIVO, GIFT CARDS, ESPERA  -->
       <!-- ============================================================ -->
       <section id="tabMarketing" class="hidden space-y-6 fade-in">
-        <!-- CREADOR DE SPOTS / BANNERS -->
+        <!-- Spots -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-editorial text-2xl font-bold text-stone-900">Spots & Banners Públicos</h2>
-              <p class="text-xs text-stone-500">Lo que publiques acá aparece arriba de todo en el turnero de tus pacientes.</p>
-            </div>
+            <div><h2 class="font-editorial text-2xl font-bold text-stone-900">Spots & Banners Públicos</h2><p class="text-xs text-stone-500">Promos y jornadas visibles arriba en el index.</p></div>
             <button onclick="openModalBanner()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm">+ Crear Spot</button>
           </div>
           <div id="bannersAdminList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- GIFT CARDS DIGITALES -->
-        <div class="space-y-3 pt-2 border-t border-stone-200">
+        <!-- Reglas del Asesor Interactivo -->
+        <div class="space-y-3 pt-3 border-t border-stone-200">
+          <div class="flex items-center justify-between">
+            <div><h3 class="font-editorial text-xl font-bold text-stone-900">✨ Asesor Interactivo (Reglas)</h3><p class="text-xs text-stone-500">Parametrizá qué tratamiento recomienda el test del index según el objetivo.</p></div>
+            <button onclick="openModalAsesorRegla()" class="bg-stone-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Regla</button>
+          </div>
+          <div id="asesorReglasList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Gift Cards -->
+        <div class="space-y-3 pt-3 border-t border-stone-200">
           <div class="flex items-center justify-between">
             <h3 class="font-editorial text-xl font-bold text-stone-900">🎁 Gift Cards Digitales</h3>
-            <button onclick="openModalGiftCard()" class="bg-stone-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Emitir Gift Card</button>
+            <button onclick="openModalGiftCard()" class="bg-stone-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Emitir</button>
           </div>
           <div id="giftCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- CUMPLEAÑOS DEL MES -->
-        <div class="space-y-3 pt-2 border-t border-stone-200">
-          <h3 class="font-editorial text-xl font-bold text-stone-900">🎂 Cumpleaños del Mes (WhatsApp 1 clic)</h3>
+        <!-- Cumpleaños -->
+        <div class="space-y-3 pt-3 border-t border-stone-200">
+          <h3 class="font-editorial text-xl font-bold text-stone-900">🎂 Cumpleaños del Mes</h3>
           <div id="cumplesList" class="space-y-2"></div>
         </div>
 
-        <!-- LISTA DE ESPERA -->
-        <div class="space-y-3 pt-2 border-t border-stone-200">
+        <!-- Lista de Espera -->
+        <div class="space-y-3 pt-3 border-t border-stone-200">
           <h3 class="font-editorial text-xl font-bold text-stone-900">⏳ Lista de Espera</h3>
           <div id="esperaList" class="space-y-2"></div>
         </div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 7: CATÁLOGO DE SERVICIOS                              -->
+      <!-- 8. SERVICIOS (CON CUIDADOS PRE/POST) Y APARATOS / GABINETES  -->
       <!-- ============================================================ -->
-      <section id="tabServicios" class="hidden space-y-4 fade-in">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-editorial text-2xl font-bold text-stone-900">Catálogo de Tratamientos</h2>
-            <p class="text-xs text-stone-500">Editá precios, señas, packs de sesiones y días de seguimiento.</p>
+      <section id="tabServicios" class="hidden space-y-6 fade-in">
+        <!-- Control de Aparatos y Gabinetes -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-editorial text-2xl font-bold text-stone-900">Aparatos & Gabinetes</h2>
+              <p class="text-xs text-stone-500">Evita choques simultáneos de camillas o equipos (ej: 1 VelaSlim, 1 Láser).</p>
+            </div>
+            <button onclick="openModalAparato()" class="bg-stone-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl">+ Aparato</button>
           </div>
-          <button onclick="openModalServicio()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm">+ Tratamiento</button>
+          <div id="aparatosList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
         </div>
-        <div id="serviciosAdminList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Catálogo de Tratamientos -->
+        <div class="space-y-3 pt-3 border-t border-stone-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-editorial text-2xl font-bold text-stone-900">Tratamientos & Cuidados Pre/Post</h2>
+              <p class="text-xs text-stone-500">Configurá precios, señas, equipo asociado y protocolos automáticos.</p>
+            </div>
+            <button onclick="openModalServicio()" class="bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-sm">+ Tratamiento</button>
+          </div>
+          <div id="serviciosAdminList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- MÓDULO 8: CONFIGURACIÓN TOTAL (COLOR, WHATSAPPS, EMAILS)     -->
+      <!-- 9. CONFIGURACIÓN PARAMETRIZABLE TOTAL                        -->
       <!-- ============================================================ -->
       <section id="tabConfig" class="hidden space-y-5 fade-in">
         <div>
-          <h2 class="font-editorial text-2xl font-bold text-stone-900">Configuración del Estudio</h2>
-          <p class="text-xs text-stone-500">Personalizá el color de la app, los números de WhatsApp, Emails, Alias y reglas.</p>
+          <h2 class="font-editorial text-2xl font-bold text-stone-900">Configuración Integral</h2>
+          <p class="text-xs text-stone-500">Color, WhatsApps, Emails, reglas de reprogramación, referidas, tienda y semáforo.</p>
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200/70 space-y-4">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand">Identidad y Color de la Aplicación</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand">Identidad y Color de la App</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">Nombre del Centro / Estudio</label>
-              <input id="cfg_nombre_estudio" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" />
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">Subtítulo</label>
-              <input id="cfg_subtitulo" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" />
-            </div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Nombre del Centro</label><input id="cfg_nombre_estudio" class="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Subtítulo</label><input id="cfg_subtitulo" class="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm" /></div>
           </div>
 
-          <!-- SELECTOR DE COLOR EN VIVO -->
-          <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2.5">
-            <label class="text-xs font-semibold text-stone-700 block">Color Principal de la App (Clientas + Admin)</label>
+          <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2">
+            <label class="text-xs font-semibold text-stone-700 block">Color Principal (Clientas + Admin)</label>
             <div class="flex flex-wrap items-center gap-3">
               <input type="color" id="cfg_color_primario" oninput="previewColor(this.value)" class="w-12 h-10 rounded-xl cursor-pointer border-0" />
               <div class="flex gap-2">
-                <button type="button" onclick="setPresetColor('#d95f3c')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#d95f3c" title="Terracota Panacea"></button>
-                <button type="button" onclick="setPresetColor('#4f6d5a')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#4f6d5a" title="Verde Salvia"></button>
-                <button type="button" onclick="setPresetColor('#be185d')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#be185d" title="Rosa Boutique"></button>
-                <button type="button" onclick="setPresetColor('#8b5cf6')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#8b5cf6" title="Lavanda Spa"></button>
-                <button type="button" onclick="setPresetColor('#1e293b')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#1e293b" title="Elegante Oscuro"></button>
+                <button type="button" onclick="setPresetColor('#d95f3c')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#d95f3c"></button>
+                <button type="button" onclick="setPresetColor('#4f6d5a')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#4f6d5a"></button>
+                <button type="button" onclick="setPresetColor('#be185d')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#be185d"></button>
+                <button type="button" onclick="setPresetColor('#8b5cf6')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#8b5cf6"></button>
+                <button type="button" onclick="setPresetColor('#1e293b')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#1e293b"></button>
               </div>
             </div>
           </div>
 
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand pt-2">Contactos, WhatsApp y Avisos Gmail</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand pt-2">WhatsApp, Gmail y Pagos</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">WhatsApp Dueña / Recepción (con 549...)</label>
-              <input id="cfg_whatsapp_duena" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" />
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">Email Dueña (Gmail)</label>
-              <input id="cfg_email_duena" type="email" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" />
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">Enviar avisos automáticos por Gmail (opcional clienta)</label>
-              <select id="cfg_enviar_gmail" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm bg-white">
-                <option value="SI">SI - Enviar cuando dejen Email</option>
-                <option value="NO">NO - Solo WhatsApp</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-stone-600 block mb-1">URL de Logo (opcional)</label>
-              <input id="cfg_logo_url" placeholder="https://..." class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" />
-            </div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">WhatsApp Dueña / Recepción</label><input id="cfg_whatsapp_duena" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Email Dueña (Gmail)</label><input id="cfg_email_duena" type="email" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Avisos opcionales por Gmail</label><select id="cfg_enviar_gmail" class="w-full rounded-xl border px-3.5 py-2 text-sm bg-white"><option value="SI">SI - Enviar cuando dejen Email</option><option value="NO">NO - Solo WhatsApp</option></select></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">URL de Logo (opcional)</label><input id="cfg_logo_url" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Alias para Señas</label><input id="cfg_alias_pago" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Titular de Cuenta</label><input id="cfg_titular_pago" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Dirección</label><input id="cfg_direccion" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Horarios Texto</label><input id="cfg_horarios_texto" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
+            <div class="sm:col-span-2"><label class="text-xs font-semibold text-stone-600 block mb-1">Obras Sociales</label><input id="cfg_obras_sociales" class="w-full rounded-xl border px-3.5 py-2 text-sm" /></div>
           </div>
 
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand pt-2">Pagos, Horarios y Fidelización</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand pt-2">Módulos y Reglas del Portal de Clientas</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Alias para Señas</label><input id="cfg_alias_pago" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" /></div>
-            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Titular de Cuenta</label><input id="cfg_titular_pago" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" /></div>
-            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Dirección</label><input id="cfg_direccion" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" /></div>
-            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Texto de Horarios</label><input id="cfg_horarios_texto" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="text-xs font-semibold text-stone-600 block mb-1">Obras Sociales / Coberturas</label><input id="cfg_obras_sociales" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm" /></div>
-            <div class="grid grid-cols-3 gap-2">
-              <div><label class="text-[11px] font-semibold text-stone-600 block mb-1">Hora Inicio</label><input id="cfg_hora_inicio" type="number" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-stone-600 block mb-1">Hora Fin</label><input id="cfg_hora_fin" type="number" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-stone-600 block mb-1">Intervalo min</label><input id="cfg_intervalo_min" type="number" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="text-[11px] font-semibold text-stone-600 block mb-1">Pts para Premio</label><input id="cfg_puntos_para_premio" type="number" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-stone-600 block mb-1">Premio VIP</label><input id="cfg_texto_premio" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" /></div>
-            </div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Mostrar Asesor Interactivo en Index</label><select id="cfg_activar_asesor" class="w-full rounded-xl border px-3 py-2 text-sm bg-white"><option value="SI">SI</option><option value="NO">NO</option></select></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Mostrar Mini-Tienda Skincare en Index</label><select id="cfg_activar_tienda" class="w-full rounded-xl border px-3 py-2 text-sm bg-white"><option value="SI">SI</option><option value="NO">NO</option></select></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Permitir Reprogramación Online</label><select id="cfg_permitir_reprogramacion" class="w-full rounded-xl border px-3 py-2 text-sm bg-white"><option value="SI">SI</option><option value="NO">NO</option></select></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Anticipación Mínima Reprogramar (horas)</label><input id="cfg_horas_min_reprogramacion" type="number" class="w-full rounded-xl border px-3 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Puntos Extra por Amiga Referida</label><input id="cfg_puntos_referida" type="number" class="w-full rounded-xl border px-3 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Texto Promo Referidas</label><input id="cfg_texto_referida" class="w-full rounded-xl border px-3 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Semáforo 🟡 Amarillo desde (ausencias)</label><input id="cfg_umbral_amarillo_ausencias" type="number" class="w-full rounded-xl border px-3 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-stone-600 block mb-1">Semáforo 🔴 Rojo desde (ausencias)</label><input id="cfg_umbral_rojo_ausencias" type="number" class="w-full rounded-xl border px-3 py-2 text-sm" /></div>
           </div>
 
-          <button onclick="saveConfig()" id="btnSaveConfig" class="w-full bg-brand text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition">
-            Guardar Configuración
-          </button>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand pt-2">Turnero y Club VIP</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div><label class="text-[11px] font-semibold">Hora Inicio</label><input id="cfg_hora_inicio" type="number" class="w-full rounded-xl border px-2.5 py-2 text-sm" /></div>
+            <div><label class="text-[11px] font-semibold">Hora Fin</label><input id="cfg_hora_fin" type="number" class="w-full rounded-xl border px-2.5 py-2 text-sm" /></div>
+            <div><label class="text-[11px] font-semibold">Intervalo min</label><input id="cfg_intervalo_min" type="number" class="w-full rounded-xl border px-2.5 py-2 text-sm" /></div>
+            <div><label class="text-[11px] font-semibold">Pts Premio</label><input id="cfg_puntos_para_premio" type="number" class="w-full rounded-xl border px-2.5 py-2 text-sm" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="text-[11px] font-semibold">Premio VIP</label><input id="cfg_texto_premio" class="w-full rounded-xl border px-2.5 py-2 text-sm" /></div>
+          </div>
+
+          <button onclick="saveConfig()" id="btnSaveConfig" class="w-full bg-brand text-white font-bold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition">Guardar Toda la Configuración</button>
         </div>
 
-        <!-- Acceso rápido para editar WhatsApp y Emails de las Empleadas desde Config -->
         <div class="bg-white rounded-3xl p-5 border border-stone-200/70 space-y-3">
           <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">WhatsApp y Emails del Equipo</h3>
-              <p class="text-[11px] text-stone-500">Editá los datos de contacto de cada profesional desde acá o en la pestaña Equipo.</p>
-            </div>
-            <button onclick="switchTab('Equipo')" class="text-xs font-bold text-brand hover:underline">Ir a Equipo →</button>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">WhatsApp y Emails del Equipo</h3>
+            <button onclick="switchTab('Equipo')" class="text-xs font-bold text-brand hover:underline">Gestionar Equipo →</button>
           </div>
           <div id="cfgStaffContacts" class="space-y-2"></div>
         </div>
@@ -422,10 +454,10 @@
     </main>
   </div>
 
-  <!-- ==================== MODAL GENÉRICO REUTILIZABLE ==================== -->
+  <!-- ==================== MODAL GENÉRICO ==================== -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
-    <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-5 space-y-4 fade-in">
-      <div class="flex justify-between items-center sticky top-0 bg-white pb-2 border-b border-stone-100">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-4 fade-in">
+      <div class="flex justify-between items-center sticky top-0 bg-white pb-2 border-b border-stone-100 z-10">
         <h3 id="modalTitle" class="font-editorial text-2xl font-bold text-stone-900">Modal</h3>
         <button onclick="closeModal()" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -433,50 +465,39 @@
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg text-center max-w-[90%]"></div>
 
   <script>
     // ========================================================================
     // CONFIGURACIÓN: PEGÁ AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
     // ========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycby6B5WlSHavaRIEuHZZEHMLRJxpuAlRdkpv1up88lF3-lZ41d0fMCv1WlPyYKEVkgjG/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbziEhZa9Ldj8ySsxsogGCz_PZ75dqhFtcHKpBuVpcKrZyx2YZD5LZcIz_O6JpkT1c27/exec';
 
     let SESSION = { pin: '', user: null };
     let DB = {};
-    let ACTIVE_TAB = 'Agenda';
-    let CHARTS = { finanzas: null, turnos: null };
+    let CHARTS = { finanzas: null, turnos: null, medidas: null };
     let TEMP_IMG_BASE64 = '';
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       const savedPin = sessionStorage.getItem('panacea_pin');
-      if (savedPin) {
-        document.getElementById('pinInput').value = savedPin;
-        doLogin();
-      }
+      if (savedPin) { document.getElementById('pinInput').value = savedPin; doLogin(); }
     });
 
-    function quickLogin(pin) {
-      document.getElementById('pinInput').value = pin;
-      doLogin();
-    }
+    function quickLogin(pin) { document.getElementById('pinInput').value = pin; doLogin(); }
 
     async function doLogin() {
       const pin = document.getElementById('pinInput').value.trim();
       if (!pin) return showToast('Ingresá tu PIN.');
       const btn = document.getElementById('btnLogin');
       btn.disabled = true; btn.textContent = 'Validando...';
-
       try {
         const res = await apiPost('getAdminData', {}, pin);
-        SESSION.pin = pin;
-        SESSION.user = res.user;
+        SESSION = { pin, user: res.user };
         DB = res.data;
         sessionStorage.setItem('panacea_pin', pin);
-
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('adminApp').classList.remove('hidden');
-
         applyAdminBranding();
         buildRoleNav();
         initDefaultFilters();
@@ -485,9 +506,7 @@
       } catch (e) {
         showToast(e.message || 'PIN incorrecto.');
         sessionStorage.removeItem('panacea_pin');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Ingresar al Sistema';
-      }
+      } finally { btn.disabled = false; btn.textContent = 'Ingresar al Sistema'; }
     }
 
     function logout() {
@@ -499,20 +518,19 @@
     }
 
     async function refreshData() {
-      showToast('Actualizando datos...');
+      showToast('Actualizando...');
       try {
         const res = await apiPost('getAdminData', {}, SESSION.pin);
         DB = res.data;
         applyAdminBranding();
         renderAll();
-        showToast('Datos actualizados ✓');
+        showToast('Actualizado ✓');
       } catch (e) { showToast(e.message); }
     }
 
     async function apiPost(action, data = {}, pinOverride = null) {
       const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, data, pin: pinOverride || SESSION.pin })
       });
       const json = await res.json();
@@ -527,59 +545,50 @@
       document.getElementById('userRoleBadge').textContent = SESSION.user.Rol;
       document.getElementById('userNameLabel').textContent = SESSION.user.Nombre;
     }
-
     function previewColor(hex) {
       document.documentElement.style.setProperty('--brand', hex);
       document.documentElement.style.setProperty('--brand-soft', hex + '18');
     }
-
-    function setPresetColor(hex) {
-      document.getElementById('cfg_color_primario').value = hex;
-      previewColor(hex);
-    }
+    function setPresetColor(hex) { document.getElementById('cfg_color_primario').value = hex; previewColor(hex); }
 
     function buildRoleNav() {
       const role = SESSION.user.Rol;
-      let tabs = [];
-      if (role === 'Empleada') {
-        tabs = [
-          { id: 'Agenda', label: 'Mi Agenda', icon: 'calendar' },
-          { id: 'Pacientes', label: 'Pacientes', icon: 'users' },
-          { id: 'Equipo', label: 'Mis Comisiones', icon: 'wallet' }
-        ];
-      } else {
-        tabs = [
-          { id: 'Agenda', label: 'Agenda', icon: 'calendar' },
-          { id: 'Pacientes', label: 'Pacientes', icon: 'users' },
-          { id: 'Caja', label: 'Caja y Gráficos', icon: 'bar-chart-3' },
-          { id: 'Equipo', label: 'Equipo', icon: 'award' },
-          { id: 'Stock', label: 'Stock y Prov.', icon: 'package' },
-          { id: 'Marketing', label: 'Spots & Promos', icon: 'megaphone' },
-          { id: 'Servicios', label: 'Servicios', icon: 'sparkles' },
-          { id: 'Config', label: 'Config', icon: 'settings' }
-        ];
-      }
+      const tabs = role === 'Empleada'
+        ? [
+            { id: 'Agenda', label: 'Mi Agenda', icon: 'calendar' },
+            { id: 'Pacientes', label: 'Pacientes & Medidas', icon: 'users' },
+            { id: 'Equipo', label: 'Mis Comisiones', icon: 'wallet' }
+          ]
+        : [
+            { id: 'Agenda', label: 'Agenda', icon: 'calendar' },
+            { id: 'Pacientes', label: 'Pacientes', icon: 'users' },
+            { id: 'ObrasSociales', label: 'Obras Soc.', icon: 'heart-handshake' },
+            { id: 'Caja', label: 'Caja & Arqueo', icon: 'bar-chart-3' },
+            { id: 'Equipo', label: 'Equipo', icon: 'award' },
+            { id: 'Stock', label: 'Stock & Tienda', icon: 'shopping-bag' },
+            { id: 'Marketing', label: 'Spots & Asesor', icon: 'megaphone' },
+            { id: 'Servicios', label: 'Servicios & Eq.', icon: 'sparkles' },
+            { id: 'Config', label: 'Config', icon: 'settings' }
+          ];
 
+      document.getElementById('btnBloqueoAgenda').classList.toggle('hidden', role === 'Empleada');
       document.getElementById('adminNav').innerHTML = tabs.map(t => `
-        <button id="navBtn_${t.id}" onclick="switchTab('${t.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
+        <button id="navBtn_${t.id}" onclick="switchTab('${t.id}')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
           <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i> ${t.label}
         </button>`).join('');
       lucide.createIcons();
     }
 
     function switchTab(id) {
-      ACTIVE_TAB = id;
-      ['Agenda','Pacientes','Caja','Equipo','Stock','Marketing','Servicios','Config'].forEach(t => {
+      ['Agenda','Pacientes','ObrasSociales','Caja','Equipo','Stock','Marketing','Servicios','Config'].forEach(t => {
         const el = document.getElementById('tab' + t);
         if (el) el.classList.toggle('hidden', t !== id);
         const btn = document.getElementById('navBtn_' + t);
-        if (btn) {
-          btn.className = t === id
-            ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-brand text-white shadow-sm'
-            : 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-stone-600 hover:bg-stone-100';
-        }
+        if (btn) btn.className = t === id
+          ? 'shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-brand text-white shadow-sm'
+          : 'shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-stone-600 hover:bg-stone-100';
       });
-      if (id === 'Caja') renderCharts();
+      if (id === 'Caja') { renderCharts(); calcArqueoPreview(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
     }
@@ -587,6 +596,7 @@
     function initDefaultFilters() {
       const now = new Date();
       document.getElementById('fltComisionMes').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      document.getElementById('arqFecha').value = toLocalISO(now);
     }
 
     function renderAll() {
@@ -594,6 +604,7 @@
       renderPacientes();
       renderEquipo();
       if (SESSION.user.Rol !== 'Empleada') {
+        renderObrasSociales();
         renderCaja();
         renderStock();
         renderMarketing();
@@ -604,63 +615,75 @@
     }
 
     // ========================================================================
-    // 1. AGENDA + WHATSAPP 1 CLIC + GMAIL OPCIONAL
+    // 1. AGENDA + SEMÁFORO DE AUSENTISMO + BLOQUEOS
     // ========================================================================
+    function getSemaforoBadge(pac) {
+      if (!pac) return '';
+      const sem = pac.Semaforo || 'Verde';
+      const aus = Number(pac.Ausencias) || 0;
+      if (sem === 'Rojo') return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700" title="Seña obligatoria">🔴 Alerta (${aus} aus.)</span>`;
+      if (sem === 'Amarillo') return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🟡 Precaución (${aus} aus.)</span>`;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">🟢 Confiable</span>`;
+    }
+
     function renderAgenda() {
       const turnos = DB.turnos || [];
       const hoy = toLocalISO(new Date());
-      document.getElementById('kpiHoy').textContent = turnos.filter(t => t.Fecha === hoy && t.Estado !== 'Cancelado').length;
+      document.getElementById('kpiHoy').textContent = turnos.filter(t => t.Fecha === hoy && t.Estado !== 'Cancelado' && t.Estado !== 'No Asistió').length;
       document.getElementById('kpiPend').textContent = turnos.filter(t => t.Estado === 'Pendiente Seña').length;
       document.getElementById('kpiConf').textContent = turnos.filter(t => t.Estado === 'Confirmado').length;
 
+      const blqActivos = (DB.bloqueos || []).filter(b => b.Activo === 'SI' && b.FechaFin >= hoy);
+      const blqBanner = document.getElementById('bloqueosBanner');
+      if (blqActivos.length && SESSION.user.Rol !== 'Empleada') {
+        blqBanner.classList.remove('hidden');
+        document.getElementById('bloqueosSummary').textContent = `🚫 ${blqActivos.length} bloqueo(s) próximos (ej: ${blqActivos[0].Motivo} el ${formatDateAR(blqActivos[0].FechaInicio)})`;
+      } else { blqBanner.classList.add('hidden'); }
+
       const fFecha = document.getElementById('fltAgendaFecha').value;
       const fEstado = document.getElementById('fltAgendaEstado').value;
-
       let list = [...turnos].sort((a, b) => (b.Fecha + b.Hora).localeCompare(a.Fecha + a.Hora));
       if (fFecha) list = list.filter(t => t.Fecha === fFecha);
       if (fEstado !== 'Todos') list = list.filter(t => t.Estado === fEstado);
 
       const badge = {
-        'Pendiente Seña': 'bg-amber-100 text-amber-800',
-        'Confirmado': 'bg-emerald-100 text-emerald-700',
-        'Completado': 'bg-sky-100 text-sky-700',
-        'Cancelado': 'bg-red-100 text-red-700'
+        'Pendiente Seña': 'bg-amber-100 text-amber-800', 'Confirmado': 'bg-emerald-100 text-emerald-700',
+        'Completado': 'bg-sky-100 text-sky-700', 'Cancelado': 'bg-stone-200 text-stone-600', 'No Asistió': 'bg-red-100 text-red-700'
       };
 
       document.getElementById('agendaList').innerHTML = list.length ? list.map(t => {
+        const pac = (DB.pacientes || []).find(p => p.ID === t.PacienteID || cleanPhone(p.WhatsApp) === cleanPhone(t.PacienteWhatsApp));
+        const srv = (DB.servicios || []).find(s => s.ID === t.ServicioID) || {};
         const waNum = cleanPhone(t.PacienteWhatsApp);
-        const msgConf = `¡Hola ${t.PacienteNombre}! ✨ Te confirmamos tu turno en *${DB.config.nombre_estudio}*:\n📅 ${formatDateAR(t.Fecha)} a las ${t.Hora} hs\n🌿 ${t.ServicioNombre} (${t.ZonaTratar || 'General'})\n👩‍⚕️ Con ${t.EmpleadoNombre}\n📍 ${DB.config.direccion}\n¡Te esperamos!`;
-        const msgRec = `¡Hola ${t.PacienteNombre}! 😊 Te recordamos tu turno mañana/pronto en *${DB.config.nombre_estudio}*:\n📅 ${formatDateAR(t.Fecha)} a las ${t.Hora} hs (${t.ServicioNombre}).\n¿Confirmás tu asistencia?`;
+        const msgConf = `¡Hola ${t.PacienteNombre}! ✨ Te confirmamos tu turno en *${DB.config.nombre_estudio}*:\n📅 ${formatDateAR(t.Fecha)} a las ${t.Hora} hs\n🌿 ${t.ServicioNombre} (${t.ZonaTratar || 'General'})\n👩‍⚕️ Con ${t.EmpleadoNombre}\n📍 ${DB.config.direccion}` + (srv.CuidadosPre ? `\n\n📋 *Cuidados previos:* ${srv.CuidadosPre}` : '');
+        const msgPost = `¡Hola ${t.PacienteNombre}! 💖 Gracias por visitarnos hoy en *${DB.config.nombre_estudio}*.\n\n🌿 *Cuidados post-tratamiento (${t.ServicioNombre}):*\n${srv.CuidadosPost || 'Mantener buena hidratación y protector solar.'}`;
 
         return `
           <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
             <div class="flex justify-between items-start gap-2">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs font-extrabold text-brand bg-brand-soft px-2.5 py-0.5 rounded-lg">${formatDateAR(t.Fecha)} • ${t.Hora} hs</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[t.Estado] || 'bg-stone-100'}">${t.Estado}</span>
+                  ${getSemaforoBadge(pac)}
                 </div>
                 <h3 class="font-bold text-stone-900 text-sm mt-1.5">${t.PacienteNombre}</h3>
                 <p class="text-xs text-stone-600">${t.ServicioNombre} <span class="text-stone-400">• ${t.ZonaTratar || 'General'} (${t.Modalidad || 'Particular'})</span></p>
-                <p class="text-[11px] text-stone-400 mt-0.5">Prof: ${t.EmpleadoNombre} • $${Number(t.Precio).toLocaleString('es-AR')} (Seña $${Number(t.SenaMonto).toLocaleString('es-AR')})</p>
+                <p class="text-[11px] text-stone-400 mt-0.5">Prof: ${t.EmpleadoNombre} ${t.Aparato ? '• Equipo: ' + t.Aparato : ''} • $${Number(t.Precio).toLocaleString('es-AR')}</p>
                 ${t.Notas ? `<p class="text-[11px] bg-stone-50 text-stone-600 rounded-xl px-2.5 py-1 mt-1.5">📝 ${t.Notas}</p>` : ''}
               </div>
               ${t.ComprobanteURL ? `<a href="${t.ComprobanteURL}" target="_blank" class="shrink-0 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-xl">Ver Seña 📎</a>` : ''}
             </div>
 
-            <!-- Acciones Rápidas Estado + WhatsApp 1 clic -->
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
-              ${t.Estado === 'Pendiente Seña' ? `<button onclick="changeTurnoEstado('${t.ID}','Confirmado')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">✓ Confirmar Seña</button>` : ''}
-              ${t.Estado !== 'Completado' && t.Estado !== 'Cancelado' ? `<button onclick="completarTurnoPrompt('${t.ID}')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold">★ Completar y Cobrar</button>` : ''}
-              ${t.Estado !== 'Cancelado' && t.Estado !== 'Completado' ? `<button onclick="changeTurnoEstado('${t.ID}','Cancelado')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Cancelar</button>` : ''}
+              ${t.Estado === 'Pendiente Seña' ? `<button onclick="changeTurnoEstado('${t.ID}','Confirmado')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">✓ Confirmar</button>` : ''}
+              ${(t.Estado === 'Confirmado' || t.Estado === 'Pendiente Seña') ? `<button onclick="completarTurnoPrompt('${t.ID}')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold">★ Completar</button>` : ''}
+              ${(t.Estado === 'Confirmado' || t.Estado === 'Pendiente Seña') ? `<button onclick="markNoAsistio('${t.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-100 text-red-700 text-[11px] font-bold">🚫 No Asistió</button>` : ''}
+              ${(t.Estado === 'Confirmado' || t.Estado === 'Pendiente Seña') ? `<button onclick="changeTurnoEstado('${t.ID}','Cancelado')" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-bold">Cancelar</button>` : ''}
 
-              <a href="https://wa.me/${waNum}?text=${encodeURIComponent(msgConf)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1">
-                <i data-lucide="message-circle" class="w-3 h-3"></i> WA Confirmar
-              </a>
-              <a href="https://wa.me/${waNum}?text=${encodeURIComponent(msgRec)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-[11px] font-bold inline-flex items-center gap-1">
-                <i data-lucide="bell" class="w-3 h-3"></i> WA Recordar
-              </a>
-              ${t.PacienteEmail ? `<button onclick="sendQuickEmail('${t.PacienteEmail}','Recordatorio de Turno - ${DB.config.nombre_estudio}', \`${msgRec}\`)" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-[11px] font-bold inline-flex items-center gap-1"><i data-lucide="mail" class="w-3 h-3"></i> Gmail</button>` : ''}
+              <a href="https://wa.me/${waNum}?text=${encodeURIComponent(msgConf)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA Confirmar+Pre</a>
+              ${t.Estado === 'Completado' ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent(msgPost)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">WA Cuidados Post</a>` : ''}
+              ${t.PacienteEmail ? `<button onclick="sendTurnoEmail('${t.ID}')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-[11px] font-bold">Gmail</button>` : ''}
             </div>
           </div>`;
       }).join('') : '<p class="text-center text-xs text-stone-400 py-8">No hay turnos para este filtro.</p>';
@@ -668,28 +691,33 @@
     }
 
     async function changeTurnoEstado(id, estado, metodoPago = '') {
-      showToast('Actualizando turno...');
-      try {
-        await apiPost('actualizarTurno', { ID: id, Estado: estado, MetodoPago: metodoPago });
-        await refreshData();
-      } catch (e) { showToast(e.message); }
+      showToast('Actualizando...');
+      try { await apiPost('actualizarTurno', { ID: id, Estado: estado, MetodoPago: metodoPago }); await refreshData(); } catch (e) { showToast(e.message); }
+    }
+
+    async function markNoAsistio(id) {
+      if (!confirm('¿Marcar como NO ASISTIÓ? Esto sumará 1 ausencia al semáforo de la paciente.')) return;
+      await changeTurnoEstado(id, 'No Asistió');
     }
 
     function completarTurnoPrompt(id) {
       openModal('Completar Sesión y Cobrar', `
-        <p class="text-xs text-stone-500">Al completar, se registra automáticamente el ingreso en Caja, se suma 1 punto VIP y avanza el contador de sesiones de la paciente.</p>
-        <label class="text-xs font-semibold block">Medio de Pago</label>
-        <select id="payMethod" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm bg-white">
+        <p class="text-xs text-stone-500">Se registra el ingreso en Caja, suma punto VIP, avanza el pack y acredita puntos de referida si corresponde.</p>
+        <select id="payMethod" class="w-full rounded-xl border p-2.5 text-sm bg-white">
           <option>Transferencia</option><option>Efectivo</option><option>Mercado Pago</option><option>Débito / Crédito</option><option>Obra Social / Pack</option>
         </select>
-        <button onclick="confirmCompleteTurno('${id}')" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Confirmar Cobro y Completar</button>
+        <button onclick="confirmCompleteTurno('${id}')" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Confirmar y Completar</button>
       `);
     }
+    async function confirmCompleteTurno(id) { const m = document.getElementById('payMethod').value; closeModal(); await changeTurnoEstado(id, 'Completado', m); }
 
-    async function confirmCompleteTurno(id) {
-      const m = document.getElementById('payMethod').value;
-      closeModal();
-      await changeTurnoEstado(id, 'Completado', m);
+    async function sendTurnoEmail(id) {
+      const t = DB.turnos.find(x => x.ID === id);
+      if (!t || !t.PacienteEmail) return;
+      const srv = (DB.servicios || []).find(s => s.ID === t.ServicioID) || {};
+      const body = `Hola ${t.PacienteNombre},\nRecordatorio de tu turno en ${DB.config.nombre_estudio}:\n${formatDateAR(t.Fecha)} a las ${t.Hora} hs - ${t.ServicioNombre}.\n${srv.CuidadosPre ? '\nCuidados previos: ' + srv.CuidadosPre : ''}`;
+      showToast('Enviando Gmail...');
+      try { await apiPost('enviarEmailManual', { to: t.PacienteEmail, subject: `Recordatorio Turno - ${DB.config.nombre_estudio}`, body }); showToast('Enviado por Gmail ✓'); } catch (e) { showToast(e.message); }
     }
 
     function openModalTurno() {
@@ -700,7 +728,7 @@
           <div><label class="text-xs font-semibold">Fecha</label><input id="mt_fecha" type="date" value="${toLocalISO(new Date())}" class="w-full rounded-xl border p-2 text-sm"/></div>
           <div><label class="text-xs font-semibold">Hora</label><input id="mt_hora" type="time" value="10:00" class="w-full rounded-xl border p-2 text-sm"/></div>
         </div>
-        <input id="mt_nom" placeholder="Nombre de la Paciente *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mt_nom" placeholder="Nombre Paciente *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
           <input id="mt_wa" placeholder="WhatsApp *" class="w-full rounded-xl border p-2.5 text-sm"/>
           <input id="mt_email" placeholder="Email (opcional)" class="w-full rounded-xl border p-2.5 text-sm"/>
@@ -711,7 +739,7 @@
           <select id="mt_mod" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option>Particular</option><option>Pack de Sesiones</option><option>Obra Social</option></select>
         </div>
         <select id="mt_emp" class="w-full rounded-xl border p-2.5 text-sm bg-white">${emps}</select>
-        <input id="mt_notas" placeholder="Notas (ej: Sesión 2 de 6)" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mt_notas" placeholder="Notas" class="w-full rounded-xl border p-2.5 text-sm"/>
         <button onclick="saveTurnoManual()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Turno</button>
       `);
     }
@@ -721,86 +749,117 @@
       const emp = DB.empleados.find(e => e.ID === document.getElementById('mt_emp').value);
       try {
         await apiPost('crearTurnoManual', {
-          Fecha: document.getElementById('mt_fecha').value,
-          Hora: document.getElementById('mt_hora').value,
-          PacienteNombre: document.getElementById('mt_nom').value,
-          PacienteWhatsApp: document.getElementById('mt_wa').value,
+          Fecha: document.getElementById('mt_fecha').value, Hora: document.getElementById('mt_hora').value,
+          PacienteNombre: document.getElementById('mt_nom').value, PacienteWhatsApp: document.getElementById('mt_wa').value,
           PacienteEmail: document.getElementById('mt_email').value,
-          ServicioID: srv.ID, ServicioNombre: srv.Nombre, Precio: srv.Precio, SenaMonto: srv.Sena,
-          ZonaTratar: document.getElementById('mt_zona').value || 'General',
-          Modalidad: document.getElementById('mt_mod').value,
-          EmpleadoID: emp.ID, EmpleadoNombre: emp.Nombre,
-          Estado: 'Confirmado', Notas: document.getElementById('mt_notas').value
+          ServicioID: srv.ID, ServicioNombre: srv.Nombre, Aparato: srv.Aparato || '', Precio: srv.Precio, SenaMonto: srv.Sena,
+          ZonaTratar: document.getElementById('mt_zona').value || 'General', Modalidad: document.getElementById('mt_mod').value,
+          EmpleadoID: emp.ID, EmpleadoNombre: emp.Nombre, Estado: 'Confirmado', Notas: document.getElementById('mt_notas').value
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
 
-    async function sendQuickEmail(to, subject, body) {
-      showToast('Enviando Gmail...');
+    // BLOQUEO RÁPIDO DE AGENDA
+    function openModalBloqueos() {
+      const emps = `<option value="TODOS|Todo el Centro">Todo el Centro (Feriado/Cerrado)</option>` +
+        (DB.empleados || []).filter(e => e.Rol !== 'Secretaria').map(e => `<option value="${e.ID}|${e.Nombre}">${e.Nombre}</option>`).join('');
+      const listHtml = (DB.bloqueos || []).map(b => `
+        <div class="bg-stone-50 rounded-2xl p-3 flex justify-between items-center text-xs">
+          <div>
+            <p class="font-bold text-stone-900">${b.Motivo} (${b.EmpleadoNombre || 'Todo el Centro'})</p>
+            <p class="text-[11px] text-stone-500">${formatDateAR(b.FechaInicio)} al ${formatDateAR(b.FechaFin)} ${b.HoraInicio ? `• ${b.HoraInicio} a ${b.HoraFin} hs` : '• Día completo'}</p>
+          </div>
+          <button onclick="delBloqueo('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-red-50 text-red-600 font-bold">Quitar</button>
+        </div>`).join('') || '<p class="text-xs text-stone-400">Sin bloqueos cargados.</p>';
+
+      openModal('Bloqueo Rápido de Agenda', `
+        <div class="bg-brand-soft/60 p-3.5 rounded-2xl space-y-2.5 border border-orange-200/60">
+          <p class="text-xs font-extrabold text-brand">Crear nuevo bloqueo (Feriado, Franco, Vacaciones)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] font-semibold">Desde</label><input id="blq_ini" type="date" value="${toLocalISO(new Date())}" class="w-full rounded-xl border p-2 text-xs bg-white"/></div>
+            <div><label class="text-[10px] font-semibold">Hasta</label><input id="blq_fin" type="date" value="${toLocalISO(new Date())}" class="w-full rounded-xl border p-2 text-xs bg-white"/></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] font-semibold">Hora Inicio (vacío = todo el día)</label><input id="blq_hi" type="time" class="w-full rounded-xl border p-2 text-xs bg-white"/></div>
+            <div><label class="text-[10px] font-semibold">Hora Fin</label><input id="blq_hf" type="time" class="w-full rounded-xl border p-2 text-xs bg-white"/></div>
+          </div>
+          <select id="blq_emp" class="w-full rounded-xl border p-2 text-xs bg-white">${emps}</select>
+          <input id="blq_mot" placeholder="Motivo (ej: Feriado Nacional, Vacaciones, Mantenimiento)" class="w-full rounded-xl border p-2 text-xs bg-white"/>
+          <button onclick="saveBloqueo()" class="w-full bg-brand text-white font-bold py-2.5 rounded-xl text-xs">Guardar Bloqueo</button>
+        </div>
+        <div class="space-y-2 pt-2"><p class="text-xs font-bold text-stone-600">Bloqueos Actuales</p>${listHtml}</div>
+      `);
+    }
+
+    async function saveBloqueo() {
+      const [eid, enom] = document.getElementById('blq_emp').value.split('|');
       try {
-        await apiPost('enviarEmailManual', { to, subject, body });
-        showToast('Email enviado por Gmail ✓');
+        await apiPost('guardarBloqueo', {
+          FechaInicio: document.getElementById('blq_ini').value, FechaFin: document.getElementById('blq_fin').value,
+          HoraInicio: document.getElementById('blq_hi').value, HoraFin: document.getElementById('blq_hf').value,
+          EmpleadoID: eid, EmpleadoNombre: enom, Motivo: document.getElementById('blq_mot').value || 'Bloqueo de Agenda', Activo: 'SI'
+        });
+        closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
 
+    async function delBloqueo(id) {
+      try { await apiPost('eliminarBloqueo', { ID: id }); closeModal(); await refreshData(); } catch (e) { showToast(e.message); }
+    }
+
     // ========================================================================
-    // 2. PACIENTES, FICHAS CLÍNICAS Y RADAR DE SEGUIMIENTO
+    // 2. PACIENTES + SEMÁFORO + EVOLUCIÓN DE MEDIDAS Y NUTRICIÓN
     // ========================================================================
     function renderPacientes() {
       const q = (document.getElementById('searchPac').value || '').toLowerCase();
+      const semFlt = document.getElementById('fltSemaforo').value;
       const pacs = DB.pacientes || [];
       const todayMs = Date.now();
 
-      // Radar de Seguimiento / Próxima sesión vencida
-      const vencidas = pacs.filter(p => {
-        if (!p.UltimaSesionFecha) return false;
-        const diffDays = Math.floor((todayMs - new Date(p.UltimaSesionFecha).getTime()) / 86400000);
-        return diffDays >= (Number(p.DiasSeguimiento) || 21);
-      });
-
+      const vencidas = pacs.filter(p => p.UltimaSesionFecha && Math.floor((todayMs - new Date(p.UltimaSesionFecha).getTime()) / 86400000) >= (Number(p.DiasSeguimiento) || 21));
       const radarBox = document.getElementById('radarBox');
       if (vencidas.length) {
         radarBox.classList.remove('hidden');
         document.getElementById('radarList').innerHTML = vencidas.map(p => {
-          const msg = `¡Hola ${p.Nombre}! ✨ Desde *${DB.config.nombre_estudio}* te recordamos que ya pasaron los días ideales desde tu última sesión de *${p.UltimoServicio || 'tratamiento'}*. ¿Te reservamos horario para continuar? 💖`;
+          const msg = `¡Hola ${p.Nombre}! ✨ Desde *${DB.config.nombre_estudio}* te recordamos que ya toca tu próxima sesión de *${p.UltimoServicio || 'tratamiento'}*. ¿Reservamos horario?`;
           return `
             <div class="bg-white rounded-2xl p-3 flex items-center justify-between gap-2 border border-orange-200/70">
-              <div>
-                <p class="text-xs font-bold text-stone-900">${p.Nombre}</p>
-                <p class="text-[11px] text-stone-500">Última: ${formatDateAR(p.UltimaSesionFecha)} (${p.UltimoServicio})</p>
-              </div>
+              <div><p class="text-xs font-bold text-stone-900">${p.Nombre}</p><p class="text-[11px] text-stone-500">Última: ${formatDateAR(p.UltimaSesionFecha)} (${p.UltimoServicio})</p></div>
               <a href="https://wa.me/${cleanPhone(p.WhatsApp)}?text=${encodeURIComponent(msg)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shrink-0">Avisar WA</a>
             </div>`;
         }).join('');
       } else { radarBox.classList.add('hidden'); }
 
-      const filtered = pacs.filter(p => (p.Nombre + ' ' + p.WhatsApp + ' ' + p.TratamientoActivo).toLowerCase().includes(q));
+      let filtered = pacs.filter(p => (p.Nombre + ' ' + p.WhatsApp + ' ' + p.TratamientoActivo + ' ' + p.CodigoReferido).toLowerCase().includes(q));
+      if (semFlt !== 'Todos') filtered = filtered.filter(p => (p.Semaforo || 'Verde') === semFlt);
       const reqPts = Number(DB.config.puntos_para_premio) || 5;
 
       document.getElementById('pacientesList').innerHTML = filtered.map(p => {
         const pts = Number(p.Puntos) || 0;
-        let fotos = [];
-        try { fotos = JSON.parse(p.FotosJSON || '[]'); } catch (e) {}
+        const nMed = (DB.medidas || []).filter(m => m.PacienteID === p.ID).length;
+        let fotos = []; try { fotos = JSON.parse(p.FotosJSON || '[]'); } catch (e) {}
         return `
           <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-2.5">
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-start gap-2">
               <div>
-                <h3 class="font-bold text-stone-900 text-sm">${p.Nombre}</h3>
+                <div class="flex flex-wrap items-center gap-1.5">${getSemaforoBadge(p)} <span class="text-[10px] font-bold text-stone-400">Ref: ${p.CodigoReferido || '-'}</span></div>
+                <h3 class="font-bold text-stone-900 text-sm mt-1">${p.Nombre}</h3>
                 <p class="text-xs text-stone-500">${p.WhatsApp} ${p.Email ? '• ' + p.Email : ''}</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-brand-soft text-brand text-[10px] font-extrabold">★ ${pts}/${reqPts} pts</span>
+              <span class="px-2.5 py-1 rounded-full bg-brand-soft text-brand text-[10px] font-extrabold shrink-0">★ ${pts}/${reqPts}</span>
             </div>
             <div class="text-xs text-stone-600 space-y-1 bg-stone-50 p-3 rounded-2xl">
               <p><strong>Tratamiento:</strong> ${p.TratamientoActivo || '-'} (${p.SesionesRealizadas || 0}/${p.SesionesTotales || 1} ses.)</p>
-              <p><strong>Contraindicaciones:</strong> <span class="${p.Contraindicaciones && p.Contraindicaciones !== 'Ninguna' ? 'text-red-600 font-semibold' : ''}">${p.Contraindicaciones || 'Ninguna'}</span></p>
+              <p><strong>Contraindicaciones:</strong> <span class="${p.Contraindicaciones && p.Contraindicaciones !== 'Ninguna' && p.Contraindicaciones !== 'Ninguna declarada' ? 'text-red-600 font-semibold' : ''}">${p.Contraindicaciones || 'Ninguna'}</span></p>
               <p><strong>Piel / Notas:</strong> ${p.TipoPiel || '-'} ${p.NotasClinicas ? '— ' + p.NotasClinicas : ''}</p>
             </div>
-            ${fotos.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar">${fotos.map(f => `<a href="${f.url}" target="_blank" class="shrink-0"><img src="${f.url}" class="w-14 h-14 rounded-xl object-cover border border-stone-200"/></a>`).join('')}</div>` : ''}
+            ${fotos.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar">${fotos.map(f => `<a href="${f.url}" target="_blank" class="shrink-0"><img src="${f.url}" class="w-14 h-14 rounded-xl object-cover border"/></a>`).join('')}</div>` : ''}
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <button onclick="openModalPaciente('${p.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar Ficha / Foto</button>
-              <a href="https://wa.me/${cleanPhone(p.WhatsApp)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WhatsApp</a>
-              ${pts >= reqPts ? `<button onclick="canjearPuntos('${p.ID}')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-bold">🎁 Canjear Premio</button>` : ''}
+              <button onclick="openModalPaciente('${p.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Ficha / Foto</button>
+              <button onclick="openModalMedidas('${p.ID}')" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-[11px] font-bold">📏 Medidas (${nMed})</button>
+              <a href="https://wa.me/${cleanPhone(p.WhatsApp)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA</a>
+              ${pts >= reqPts ? `<button onclick="canjearPuntos('${p.ID}')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-bold">🎁 Canjear</button>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -808,7 +867,7 @@
 
     function openModalPaciente(id = '') {
       TEMP_IMG_BASE64 = '';
-      const p = DB.pacientes.find(x => x.ID === id) || {};
+      const p = (DB.pacientes || []).find(x => x.ID === id) || {};
       openModal(id ? 'Ficha Clínica / Estética' : 'Nueva Paciente', `
         <input type="hidden" id="mp_id" value="${p.ID || ''}"/>
         <input id="mp_nom" value="${p.Nombre || ''}" placeholder="Nombre y Apellido *" class="w-full rounded-xl border p-2.5 text-sm"/>
@@ -818,20 +877,21 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="text-[11px] font-semibold">Cumpleaños</label><input id="mp_cumple" type="date" value="${p.Cumpleanos || ''}" class="w-full rounded-xl border p-2 text-sm"/></div>
-          <div><label class="text-[11px] font-semibold">Tipo de Piel / Fototipo</label><input id="mp_piel" value="${p.TipoPiel || ''}" placeholder="Ej: Mixta / Fototipo III" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[11px] font-semibold">Piel / Fototipo</label><input id="mp_piel" value="${p.TipoPiel || ''}" class="w-full rounded-xl border p-2 text-sm"/></div>
         </div>
-        <input id="mp_contra" value="${p.Contraindicaciones || ''}" placeholder="Contraindicaciones (embarazo, marcapasos, alergias...)" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mp_contra" value="${p.Contraindicaciones || ''}" placeholder="Contraindicaciones médicas / alergias" class="w-full rounded-xl border p-2.5 text-sm"/>
         <input id="mp_trat" value="${p.TratamientoActivo || ''}" placeholder="Tratamiento o Pack Activo" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="text-[11px] font-semibold">Ses. Hechas</label><input id="mp_shec" type="number" value="${p.SesionesRealizadas || 0}" class="w-full rounded-xl border p-2 text-sm"/></div>
-          <div><label class="text-[11px] font-semibold">Total Pack</label><input id="mp_stot" type="number" value="${p.SesionesTotales || 1}" class="w-full rounded-xl border p-2 text-sm"/></div>
-          <div><label class="text-[11px] font-semibold">Puntos VIP</label><input id="mp_pts" type="number" value="${p.Puntos || 0}" class="w-full rounded-xl border p-2 text-sm"/></div>
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="text-[10px] font-semibold">Hechas</label><input id="mp_shec" type="number" value="${p.SesionesRealizadas || 0}" class="w-full rounded-xl border p-2 text-xs"/></div>
+          <div><label class="text-[10px] font-semibold">Pack</label><input id="mp_stot" type="number" value="${p.SesionesTotales || 1}" class="w-full rounded-xl border p-2 text-xs"/></div>
+          <div><label class="text-[10px] font-semibold">Puntos</label><input id="mp_pts" type="number" value="${p.Puntos || 0}" class="w-full rounded-xl border p-2 text-xs"/></div>
+          <div><label class="text-[10px] font-semibold">Ausencias</label><input id="mp_aus" type="number" value="${p.Ausencias || 0}" class="w-full rounded-xl border p-2 text-xs"/></div>
         </div>
-        <textarea id="mp_notas" rows="2" placeholder="Evolución clínica / parámetros del equipo..." class="w-full rounded-xl border p-2.5 text-sm">${p.NotasClinicas || ''}</textarea>
-        <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-2">
-          <label class="text-xs font-bold text-stone-700 block">📸 Subir Foto de Evolución (Antes / Después)</label>
+        <textarea id="mp_notas" rows="2" placeholder="Evolución clínica / parámetros..." class="w-full rounded-xl border p-2.5 text-sm">${p.NotasClinicas || ''}</textarea>
+        <div class="bg-stone-50 p-3 rounded-2xl border space-y-2">
+          <label class="text-xs font-bold block">📸 Foto de Evolución (Antes / Después)</label>
           <input type="file" accept="image/*" onchange="handleTempImage(event)" class="text-xs w-full"/>
-          <input id="mp_fnota" placeholder="Etiqueta (ej: Antes Sesión 1, Después Sesión 4)" class="w-full rounded-xl border p-2 text-xs bg-white"/>
+          <input id="mp_fnota" placeholder="Etiqueta (ej: Después Sesión 4)" class="w-full rounded-xl border p-2 text-xs bg-white"/>
         </div>
         <button onclick="savePaciente()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Ficha</button>
       `);
@@ -839,36 +899,183 @@
 
     async function savePaciente() {
       const id = document.getElementById('mp_id').value;
-      const old = DB.pacientes.find(x => x.ID === id) || {};
+      const old = (DB.pacientes || []).find(x => x.ID === id) || {};
       try {
         await apiPost('guardarPaciente', {
-          ...old,
-          ID: id,
-          Nombre: document.getElementById('mp_nom').value,
-          WhatsApp: document.getElementById('mp_wa').value,
-          Email: document.getElementById('mp_email').value,
-          Cumpleanos: document.getElementById('mp_cumple').value,
-          TipoPiel: document.getElementById('mp_piel').value,
-          Contraindicaciones: document.getElementById('mp_contra').value,
-          TratamientoActivo: document.getElementById('mp_trat').value,
-          SesionesRealizadas: document.getElementById('mp_shec').value,
-          SesionesTotales: document.getElementById('mp_stot').value,
-          Puntos: document.getElementById('mp_pts').value,
-          NotasClinicas: document.getElementById('mp_notas').value,
-          NuevaFotoBase64: TEMP_IMG_BASE64,
-          NuevaFotoNota: document.getElementById('mp_fnota').value
+          ...old, ID: id,
+          Nombre: document.getElementById('mp_nom').value, WhatsApp: document.getElementById('mp_wa').value,
+          Email: document.getElementById('mp_email').value, Cumpleanos: document.getElementById('mp_cumple').value,
+          TipoPiel: document.getElementById('mp_piel').value, Contraindicaciones: document.getElementById('mp_contra').value,
+          TratamientoActivo: document.getElementById('mp_trat').value, SesionesRealizadas: document.getElementById('mp_shec').value,
+          SesionesTotales: document.getElementById('mp_stot').value, Puntos: document.getElementById('mp_pts').value,
+          Ausencias: document.getElementById('mp_aus').value, NotasClinicas: document.getElementById('mp_notas').value,
+          NuevaFotoBase64: TEMP_IMG_BASE64, NuevaFotoNota: document.getElementById('mp_fnota').value
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
 
+    // EVOLUCIÓN DE MEDIDAS CORPORALES Y NUTRICIÓN
+    function openModalMedidas(pacId) {
+      const pac = DB.pacientes.find(p => p.ID === pacId);
+      const meds = (DB.medidas || []).filter(m => m.PacienteID === pacId).sort((a, b) => String(a.Fecha).localeCompare(String(b.Fecha)));
+
+      const histHtml = [...meds].reverse().map(m => `
+        <div class="bg-stone-50 rounded-2xl p-3 text-xs flex justify-between items-start gap-2">
+          <div>
+            <p class="font-bold text-stone-900">📅 ${formatDateAR(m.Fecha)} • ${m.PesoKg ? m.PesoKg + ' kg' : '-'} ${m.GrasaPct ? `(${m.GrasaPct}% grasa)` : ''}</p>
+            <p class="text-[11px] text-stone-600">Cint: ${m.CinturaCm||'-'}cm • Abd: ${m.AbdomenCm||'-'}cm • Cad: ${m.CaderaCm||'-'}cm • Brazo: ${m.BrazoCm||'-'}cm • Muslo: ${m.MusloCm||'-'}cm</p>
+            ${m.Notas ? `<p class="text-[11px] text-stone-400 italic">${m.Notas} (${m.Profesional})</p>` : ''}
+          </div>
+          <button onclick="delMedida('${m.ID}','${pacId}')" class="text-red-500 font-bold text-[10px]">✕</button>
+        </div>`).join('') || '<p class="text-xs text-stone-400">Sin mediciones cargadas todavía.</p>';
+
+      openModal(`Medidas: ${pac.Nombre}`, `
+        ${meds.length ? `<div class="h-44 bg-stone-50 rounded-2xl p-2"><canvas id="chartMedidasModal"></canvas></div>` : ''}
+        <div class="bg-brand-soft/60 rounded-2xl p-3.5 border border-orange-200/70 space-y-2">
+          <p class="text-xs font-extrabold text-brand">Registrar Nuevo Control</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[10px] font-semibold">Fecha</label><input id="mm_fec" type="date" value="${toLocalISO(new Date())}" class="w-full rounded-xl border p-1.5 text-xs bg-white"/></div>
+            <div><label class="text-[10px] font-semibold">Peso (kg)</label><input id="mm_pes" type="number" step="0.1" placeholder="66.5" class="w-full rounded-xl border p-1.5 text-xs bg-white"/></div>
+            <div><label class="text-[10px] font-semibold">% Grasa</label><input id="mm_gra" type="number" step="0.1" placeholder="27.5" class="w-full rounded-xl border p-1.5 text-xs bg-white"/></div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <input id="mm_cin" type="number" step="0.5" placeholder="Cint." class="rounded-xl border p-1.5 text-xs bg-white"/>
+            <input id="mm_abd" type="number" step="0.5" placeholder="Abd." class="rounded-xl border p-1.5 text-xs bg-white"/>
+            <input id="mm_cad" type="number" step="0.5" placeholder="Cad." class="rounded-xl border p-1.5 text-xs bg-white"/>
+            <input id="mm_bra" type="number" step="0.5" placeholder="Brazo" class="rounded-xl border p-1.5 text-xs bg-white"/>
+            <input id="mm_mus" type="number" step="0.5" placeholder="Muslo" class="rounded-xl border p-1.5 text-xs bg-white"/>
+          </div>
+          <input id="mm_not" placeholder="Observaciones (ej: Sesión 4 VelaSlim / Plan nutricional)" class="w-full rounded-xl border p-2 text-xs bg-white"/>
+          <button onclick="saveMedida('${pac.ID}','${pac.Nombre.replace(/'/g, "\\'")}')" class="w-full bg-brand text-white font-bold py-2.5 rounded-xl text-xs">Guardar Control</button>
+        </div>
+        <div class="space-y-2">${histHtml}</div>
+      `);
+
+      if (meds.length) {
+        if (CHARTS.medidas) CHARTS.medidas.destroy();
+        CHARTS.medidas = new Chart(document.getElementById('chartMedidasModal'), {
+          type: 'line',
+          data: {
+            labels: meds.map(m => formatDateAR(m.Fecha)),
+            datasets: [
+              { label: 'Peso (kg)', data: meds.map(m => Number(m.PesoKg) || null), borderColor: DB.config.color_primario || '#d95f3c', tension: 0.3 },
+              { label: 'Abdomen (cm)', data: meds.map(m => Number(m.AbdomenCm) || null), borderColor: '#4f6d5a', tension: 0.3 },
+              { label: 'Cintura (cm)', data: meds.map(m => Number(m.CinturaCm) || null), borderColor: '#8b5cf6', tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } } }
+        });
+      }
+    }
+
+    async function saveMedida(pacId, pacNom) {
+      try {
+        await apiPost('guardarMedida', {
+          PacienteID: pacId, PacienteNombre: pacNom,
+          Fecha: document.getElementById('mm_fec').value, PesoKg: document.getElementById('mm_pes').value,
+          GrasaPct: document.getElementById('mm_gra').value, CinturaCm: document.getElementById('mm_cin').value,
+          AbdomenCm: document.getElementById('mm_abd').value, CaderaCm: document.getElementById('mm_cad').value,
+          BrazoCm: document.getElementById('mm_bra').value, MusloCm: document.getElementById('mm_mus').value,
+          Notas: document.getElementById('mm_not').value
+        });
+        await refreshData();
+        openModalMedidas(pacId);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function delMedida(id, pacId) {
+      if (!confirm('¿Eliminar este registro de medidas?')) return;
+      try { await apiPost('eliminarMedida', { ID: id }); await refreshData(); openModalMedidas(pacId); } catch (e) { showToast(e.message); }
+    }
+
     async function canjearPuntos(id) {
-      if (!confirm('¿Confirmar canje del premio VIP? Se descontarán los puntos correspondientes.')) return;
+      if (!confirm('¿Confirmar canje del premio VIP?')) return;
       try { await apiPost('canjearPuntos', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
     }
 
     // ========================================================================
-    // 3. CAJA Y GRÁFICOS (CHART.JS)
+    // 3. OBRAS SOCIALES (KINESIOLOGÍA)
+    // ========================================================================
+    function renderObrasSociales() {
+      const list = DB.obrasSociales || [];
+      const pend = list.filter(o => o.Estado !== 'Cobrado' && o.Estado !== 'Rechazado').reduce((s, o) => s + (Number(o.MontoObraSocial) || 0), 0);
+      const cob = list.filter(o => o.Estado === 'Cobrado').reduce((s, o) => s + (Number(o.MontoObraSocial) || 0), 0);
+      document.getElementById('kpiOsPend').textContent = '$' + pend.toLocaleString('es-AR');
+      document.getElementById('kpiOsCob').textContent = '$' + cob.toLocaleString('es-AR');
+      document.getElementById('kpiOsCount').textContent = list.filter(o => o.Estado !== 'Cobrado').length;
+
+      const stColor = { 'Pendiente Autorizar': 'bg-amber-100 text-amber-800', 'Autorizado': 'bg-sky-100 text-sky-700', 'Presentado': 'bg-purple-100 text-purple-700', 'Cobrado': 'bg-emerald-100 text-emerald-700', 'Rechazado': 'bg-red-100 text-red-700' };
+      document.getElementById('obrasSocialesList').innerHTML = list.length ? [...list].reverse().map(o => `
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-2.5">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stColor[o.Estado] || 'bg-stone-100'}">${o.Estado}</span>
+              <h4 class="font-bold text-stone-900 text-sm mt-1">${o.PacienteNombre} — ${o.ObraSocial}</h4>
+              <p class="text-xs text-stone-500">Afiliado: ${o.NroAfiliado || '-'} • Aut: ${o.CodAutorizacion || '-'} • ${o.SesionesAutorizadas} ses.</p>
+              <p class="text-xs font-semibold text-stone-700 mt-1">Coseguro: $${Number(o.Coseguro).toLocaleString('es-AR')} • Factura OS: <span class="text-brand">$${Number(o.MontoObraSocial).toLocaleString('es-AR')}</span></p>
+              ${o.Notas ? `<p class="text-[11px] text-stone-400">${o.Notas}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
+            ${o.Estado !== 'Cobrado' ? `<button onclick="marcarOsCobrado('${o.ID}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">✓ Marcar Cobrado (Caja)</button>` : ''}
+            <button onclick="openModalObraSocial('${o.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>
+            <button onclick="delObraSocial('${o.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Borrar</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-stone-400">Sin órdenes de Obra Social registradas.</p>';
+    }
+
+    function openModalObraSocial(id = '') {
+      const o = (DB.obrasSociales || []).find(x => x.ID === id) || { SesionesAutorizadas: 10, Estado: 'Pendiente Autorizar' };
+      openModal(id ? 'Editar Orden Obra Social' : 'Nueva Orden Obra Social', `
+        <input type="hidden" id="mos_id" value="${o.ID || ''}"/>
+        <input id="mos_pac" value="${o.PacienteNombre || ''}" placeholder="Nombre Paciente *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mos_os" value="${o.ObraSocial || ''}" placeholder="Obra Social (IPS, OSDE...) *" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mos_afi" value="${o.NroAfiliado || ''}" placeholder="Nro. Afiliado" class="w-full rounded-xl border p-2.5 text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mos_aut" value="${o.CodAutorizacion || ''}" placeholder="Cód. Autorización" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mos_ses" type="number" value="${o.SesionesAutorizadas || 10}" placeholder="Cant. Sesiones" class="w-full rounded-xl border p-2.5 text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mos_cos" type="number" value="${o.Coseguro || 0}" placeholder="Coseguro $" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mos_mon" type="number" value="${o.MontoObraSocial || 0}" placeholder="Monto a cobrar OS $" class="w-full rounded-xl border p-2.5 text-sm"/>
+        </div>
+        <select id="mos_est" class="w-full rounded-xl border p-2.5 text-sm bg-white">
+          ${['Pendiente Autorizar','Autorizado','Presentado','Cobrado','Rechazado'].map(st => `<option ${o.Estado===st?'selected':''}>${st}</option>`).join('')}
+        </select>
+        <input id="mos_not" value="${o.Notas || ''}" placeholder="Diagnóstico / Notas" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <button onclick="saveObraSocial()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Orden</button>
+      `);
+    }
+
+    async function saveObraSocial() {
+      try {
+        await apiPost('guardarObraSocial', {
+          ID: document.getElementById('mos_id').value, PacienteNombre: document.getElementById('mos_pac').value,
+          ObraSocial: document.getElementById('mos_os').value, NroAfiliado: document.getElementById('mos_afi').value,
+          CodAutorizacion: document.getElementById('mos_aut').value, SesionesAutorizadas: document.getElementById('mos_ses').value,
+          Coseguro: document.getElementById('mos_cos').value, MontoObraSocial: document.getElementById('mos_mon').value,
+          Estado: document.getElementById('mos_est').value, Notas: document.getElementById('mos_not').value
+        });
+        closeModal(); await refreshData();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function marcarOsCobrado(id) {
+      const o = DB.obrasSociales.find(x => x.ID === id);
+      if (!o || !confirm(`¿Marcar cobrada la orden de ${o.ObraSocial} ($${Number(o.MontoObraSocial).toLocaleString('es-AR')})? Se sumará a Caja.`)) return;
+      try { await apiPost('guardarObraSocial', { ...o, Estado: 'Cobrado' }); await refreshData(); } catch (e) { showToast(e.message); }
+    }
+
+    async function delObraSocial(id) {
+      if (!confirm('¿Eliminar esta orden?')) return;
+      try { await apiPost('eliminarObraSocial', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
+    }
+
+    // ========================================================================
+    // 4. CAJA, ARQUEO DIARIO Y GRÁFICOS
     // ========================================================================
     function renderCaja() {
       const movs = DB.caja || [];
@@ -878,16 +1085,56 @@
       document.getElementById('kpiEgresos').textContent = '$' + egr.toLocaleString('es-AR');
       document.getElementById('kpiBalance').textContent = '$' + (ing - egr).toLocaleString('es-AR');
 
-      document.getElementById('cajaList').innerHTML = [...movs].reverse().slice(0, 25).map(m => `
+      document.getElementById('cajaList').innerHTML = [...movs].reverse().slice(0, 30).map(m => `
         <div class="py-2.5 flex justify-between items-center gap-2 text-xs">
-          <div>
-            <p class="font-bold text-stone-900">${m.Concepto}</p>
-            <p class="text-[11px] text-stone-400">${formatDateAR(m.Fecha)} • ${m.Categoria} • ${m.MetodoPago} (${m.EmpleadoNombre})</p>
-          </div>
-          <span class="font-extrabold shrink-0 ${m.Tipo === 'Ingreso' ? 'text-emerald-600' : 'text-red-600'}">
-            ${m.Tipo === 'Ingreso' ? '+' : '-'}$${Number(m.Monto).toLocaleString('es-AR')}
-          </span>
+          <div><p class="font-bold text-stone-900">${m.Concepto}</p><p class="text-[11px] text-stone-400">${formatDateAR(m.Fecha)} • ${m.Categoria} • ${m.MetodoPago} (${m.EmpleadoNombre})</p></div>
+          <span class="font-extrabold shrink-0 ${m.Tipo === 'Ingreso' ? 'text-emerald-600' : 'text-red-600'}">${m.Tipo === 'Ingreso' ? '+' : '-'}$${Number(m.Monto).toLocaleString('es-AR')}</span>
         </div>`).join('');
+
+      calcArqueoPreview();
+      const arqs = DB.arqueos || [];
+      document.getElementById('arqueosHistList').innerHTML = arqs.length ? `<p class="text-[10px] font-bold uppercase text-stone-400">Últimos Cierres Guardados</p>` + [...arqs].reverse().slice(0, 5).map(a => `
+        <div class="text-[11px] bg-stone-50 rounded-xl p-2 flex flex-wrap justify-between gap-1">
+          <span><b>${formatDateAR(a.Fecha)}</b> (${a.Usuario})</span>
+          <span>Efec: $${Number(a.EfectivoReal).toLocaleString('es-AR')} (<b class="${Number(a.DiferenciaEfectivo)<0?'text-red-600':'text-emerald-600'}">${Number(a.DiferenciaEfectivo)>=0?'+':''}${a.DiferenciaEfectivo}</b>) • Dig: $${Number(a.DigitalReal).toLocaleString('es-AR')} (<b class="${Number(a.DiferenciaDigital)<0?'text-red-600':'text-emerald-600'}">${Number(a.DiferenciaDigital)>=0?'+':''}${a.DiferenciaDigital}</b>)</span>
+        </div>`).join('') : '';
+    }
+
+    function calcArqueoPreview() {
+      const f = document.getElementById('arqFecha').value || toLocalISO(new Date());
+      const movsDia = (DB.caja || []).filter(m => m.Fecha === f);
+      let efS = 0, dgS = 0;
+      movsDia.forEach(m => {
+        const val = (Number(m.Monto) || 0) * (m.Tipo === 'Ingreso' ? 1 : -1);
+        if (String(m.MetodoPago).toLowerCase().includes('efectivo')) efS += val;
+        else dgS += val;
+      });
+      const efR = Number(document.getElementById('arqEfecReal').value || 0);
+      const dgR = Number(document.getElementById('arqDigReal').value || 0);
+      const efD = efR - efS, dgD = dgR - dgS;
+
+      document.getElementById('arqEfecSist').textContent = '$' + efS.toLocaleString('es-AR');
+      document.getElementById('arqDigSist').textContent = '$' + dgS.toLocaleString('es-AR');
+      const elEf = document.getElementById('arqEfecDiff');
+      elEf.textContent = (efD >= 0 ? '+$' : '-$') + Math.abs(efD).toLocaleString('es-AR');
+      elEf.className = efD < 0 ? 'text-red-600' : 'text-emerald-700';
+      const elDg = document.getElementById('arqDigDiff');
+      elDg.textContent = (dgD >= 0 ? '+$' : '-$') + Math.abs(dgD).toLocaleString('es-AR');
+      elDg.className = dgD < 0 ? 'text-red-600' : 'text-emerald-700';
+    }
+
+    async function saveArqueo() {
+      try {
+        await apiPost('guardarArqueo', {
+          Fecha: document.getElementById('arqFecha').value,
+          EfectivoReal: document.getElementById('arqEfecReal').value || 0,
+          DigitalReal: document.getElementById('arqDigReal').value || 0,
+          Observaciones: document.getElementById('arqObs').value
+        });
+        document.getElementById('arqObs').value = '';
+        await refreshData();
+        showToast('Cierre diario registrado ✓');
+      } catch (e) { showToast(e.message); }
     }
 
     function renderCharts() {
@@ -895,29 +1142,22 @@
       const brand = DB.config.color_primario || '#d95f3c';
       let ing = 0, egr = 0;
       movs.forEach(m => m.Tipo === 'Ingreso' ? ing += Number(m.Monto) : egr += Number(m.Monto));
-
       if (CHARTS.finanzas) CHARTS.finanzas.destroy();
       CHARTS.finanzas = new Chart(document.getElementById('chartFinanzas'), {
         type: 'bar',
-        data: {
-          labels: ['Ingresos', 'Egresos', 'Balance'],
-          datasets: [{ data: [ing, egr, ing - egr], backgroundColor: ['#10b981', '#ef4444', brand], borderRadius: 10 }]
-        },
+        data: { labels: ['Ingresos', 'Egresos', 'Balance'], datasets: [{ data: [ing, egr, ing - egr], backgroundColor: ['#10b981', '#ef4444', brand], borderRadius: 10 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
       const counts = {};
-      (DB.turnos || []).filter(t => t.Estado !== 'Cancelado').forEach(t => {
+      (DB.turnos || []).filter(t => t.Estado !== 'Cancelado' && t.Estado !== 'No Asistió').forEach(t => {
         const k = (t.ServicioNombre || 'Otros').slice(0, 22);
         counts[k] = (counts[k] || 0) + 1;
       });
       if (CHARTS.turnos) CHARTS.turnos.destroy();
       CHARTS.turnos = new Chart(document.getElementById('chartTurnos'), {
         type: 'doughnut',
-        data: {
-          labels: Object.keys(counts),
-          datasets: [{ data: Object.values(counts), backgroundColor: [brand, '#4f6d5a', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ec4899'] }]
-        },
+        data: { labels: Object.keys(counts), datasets: [{ data: Object.values(counts), backgroundColor: [brand, '#4f6d5a', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ec4899'] }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
       });
     }
@@ -925,8 +1165,8 @@
     function openModalCaja() {
       openModal('Registrar Movimiento de Caja', `
         <select id="mc_tipo" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option value="Ingreso">Ingreso (+)</option><option value="Egreso">Egreso (-)</option></select>
-        <input id="mc_cat" placeholder="Categoría (ej: Servicios, Insumos, Alquiler)" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <input id="mc_con" placeholder="Concepto / Detalle *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mc_cat" placeholder="Categoría (Servicios, Insumos, Alquiler...)" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mc_con" placeholder="Concepto *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
           <input id="mc_mon" type="number" placeholder="Monto $ *" class="w-full rounded-xl border p-2.5 text-sm"/>
           <select id="mc_met" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select>
@@ -934,22 +1174,18 @@
         <button onclick="saveMovimientoCaja()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Registrar</button>
       `);
     }
-
     async function saveMovimientoCaja() {
       try {
         await apiPost('guardarMovimientoCaja', {
-          Tipo: document.getElementById('mc_tipo').value,
-          Categoria: document.getElementById('mc_cat').value || 'General',
-          Concepto: document.getElementById('mc_con').value,
-          Monto: document.getElementById('mc_mon').value,
-          MetodoPago: document.getElementById('mc_met').value
+          Tipo: document.getElementById('mc_tipo').value, Categoria: document.getElementById('mc_cat').value || 'General',
+          Concepto: document.getElementById('mc_con').value, Monto: document.getElementById('mc_mon').value, MetodoPago: document.getElementById('mc_met').value
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
 
     // ========================================================================
-    // 4. EQUIPO Y LIQUIDACIÓN DE COMISIONES
+    // 5. EQUIPO Y COMISIONES
     // ========================================================================
     function renderEquipo() {
       const isDuena = SESSION.user.Rol === 'Dueña';
@@ -966,7 +1202,6 @@
         const fact = misT.reduce((s, t) => s + (Number(t.Precio) || 0), 0);
         const pct = Number(e.ComisionPct) || 0;
         const comision = Math.round(fact * pct / 100);
-
         return `
           <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
             <div class="flex justify-between items-start">
@@ -983,7 +1218,7 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
-              ${e.WhatsApp ? `<a href="https://wa.me/${cleanPhone(e.WhatsApp)}?text=${encodeURIComponent(`Hola ${e.Nombre}, tu resumen de comisiones del mes ${mes}: ${misT.length} sesiones completadas = $${comision.toLocaleString('es-AR')}.`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Enviar Resumen WA</a>` : ''}
+              ${e.WhatsApp ? `<a href="https://wa.me/${cleanPhone(e.WhatsApp)}?text=${encodeURIComponent(`Hola ${e.Nombre}, resumen de comisiones ${mes}: ${misT.length} sesiones = $${comision.toLocaleString('es-AR')}.`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Resumen WA</a>` : ''}
               ${isDuena ? `<button onclick="openModalEmpleado('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>` : ''}
               ${isDuena && e.ID !== SESSION.user.ID ? `<button onclick="delEmpleado('${e.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Eliminar</button>` : ''}
             </div>
@@ -992,16 +1227,12 @@
     }
 
     function openModalEmpleado(id = '') {
-      const e = DB.empleados.find(x => x.ID === id) || {};
+      const e = (DB.empleados || []).find(x => x.ID === id) || {};
       openModal(id ? 'Editar Integrante' : 'Nueva Profesional / Secretaria', `
         <input type="hidden" id="me_id" value="${e.ID || ''}"/>
         <input id="me_nom" value="${e.Nombre || ''}" placeholder="Nombre Completo *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
-          <select id="me_rol" class="w-full rounded-xl border p-2.5 text-sm bg-white">
-            <option ${e.Rol==='Empleada'?'selected':''}>Empleada</option>
-            <option ${e.Rol==='Secretaria'?'selected':''}>Secretaria</option>
-            <option ${e.Rol==='Dueña'?'selected':''}>Dueña</option>
-          </select>
+          <select id="me_rol" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option ${e.Rol==='Empleada'?'selected':''}>Empleada</option><option ${e.Rol==='Secretaria'?'selected':''}>Secretaria</option><option ${e.Rol==='Dueña'?'selected':''}>Dueña</option></select>
           <input id="me_esp" value="${e.Especialidad || ''}" placeholder="Especialidad" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -1009,46 +1240,54 @@
           <input id="me_email" value="${e.Email || ''}" placeholder="Email (Gmail)" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div><label class="text-[11px] font-semibold">PIN Acceso</label><input id="me_pin" value="${e.Pin || ''}" placeholder="Ej: 6666" class="w-full rounded-xl border p-2 text-sm"/></div>
-          <div><label class="text-[11px] font-semibold">% Comisión</label><input id="me_com" type="number" value="${e.ComisionPct || 0}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[11px] font-semibold">PIN</label><input id="me_pin" value="${e.Pin || ''}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[11px] font-semibold">% Com.</label><input id="me_com" type="number" value="${e.ComisionPct || 0}" class="w-full rounded-xl border p-2 text-sm"/></div>
           <div><label class="text-[11px] font-semibold">Activo</label><select id="me_act" class="w-full rounded-xl border p-2 text-sm bg-white"><option ${e.Activo!=='NO'?'selected':''}>SI</option><option ${e.Activo==='NO'?'selected':''}>NO</option></select></div>
         </div>
         <button onclick="saveEmpleado()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar</button>
       `);
     }
-
     async function saveEmpleado() {
       try {
         await apiPost('guardarEmpleado', {
-          ID: document.getElementById('me_id').value,
-          Nombre: document.getElementById('me_nom').value,
-          Rol: document.getElementById('me_rol').value,
-          Especialidad: document.getElementById('me_esp').value,
-          WhatsApp: document.getElementById('me_wa').value,
-          Email: document.getElementById('me_email').value,
-          Pin: document.getElementById('me_pin').value,
-          ComisionPct: document.getElementById('me_com').value,
-          Activo: document.getElementById('me_act').value
+          ID: document.getElementById('me_id').value, Nombre: document.getElementById('me_nom').value,
+          Rol: document.getElementById('me_rol').value, Especialidad: document.getElementById('me_esp').value,
+          WhatsApp: document.getElementById('me_wa').value, Email: document.getElementById('me_email').value,
+          Pin: document.getElementById('me_pin').value, ComisionPct: document.getElementById('me_com').value, Activo: document.getElementById('me_act').value
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
-
     async function delEmpleado(id) {
-      if (!confirm('¿Eliminar a esta persona del equipo?')) return;
+      if (!confirm('¿Eliminar del equipo?')) return;
       try { await apiPost('eliminarEmpleado', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
     }
 
     // ========================================================================
-    // 5. INSUMOS, REVENTA Y PROVEEDORES
+    // 6. STOCK, PROVEEDORES Y MINI-TIENDA SKINCARE
     // ========================================================================
     function renderStock() {
+      // Pedidos Mini-Tienda
+      const peds = DB.pedidosTienda || [];
+      document.getElementById('pedidosTiendaList').innerHTML = peds.length ? [...peds].reverse().slice(0, 10).map(p => `
+        <div class="bg-stone-50 rounded-2xl p-3 flex flex-wrap justify-between items-center gap-2 text-xs">
+          <div>
+            <p class="font-bold text-stone-900">${p.PacienteNombre} — ${p.ProductoNombre} (x${p.Cantidad})</p>
+            <p class="text-[11px] text-stone-500">${formatDateAR(p.Fecha)} • $${Number(p.Total).toLocaleString('es-AR')} • ${p.Notas} • <b>${p.Estado}</b></p>
+          </div>
+          <div class="flex gap-1.5">
+            ${p.Estado === 'Reservado' ? `<button onclick="entregarPedido('${p.ID}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">✓ Entregar y Cobrar</button>` : ''}
+            ${p.Estado === 'Reservado' ? `<button onclick="cancelarPedido('${p.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 font-bold">Cancelar</button>` : ''}
+            <a href="https://wa.me/${cleanPhone(p.PacienteWhatsApp)}?text=${encodeURIComponent(`Hola ${p.PacienteNombre}! Ya tenemos separado tu ${p.ProductoNombre} en ${DB.config.nombre_estudio} ✨`)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">WA</a>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-stone-400">Todavía no hay reservas desde la Mini-Tienda.</p>';
+
       const ins = DB.insumos || [];
       const bajos = ins.filter(i => Number(i.Stock) <= Number(i.StockMin));
       const banner = document.getElementById('lowStockBanner');
       if (bajos.length) {
         banner.classList.remove('hidden');
-        document.getElementById('lowStockText').textContent = `¡Atención! ${bajos.length} producto(s) con stock mínimo: ${bajos.map(b => b.Nombre).join(', ')}.`;
+        document.getElementById('lowStockText').textContent = `¡Stock bajo en ${bajos.length} producto(s): ${bajos.map(b => b.Nombre).join(', ')}.`;
       } else { banner.classList.add('hidden'); }
 
       document.getElementById('insumosList').innerHTML = ins.map(i => {
@@ -1058,82 +1297,92 @@
           <div class="bg-white rounded-3xl p-4 border ${isLow ? 'border-red-300 bg-red-50/30' : 'border-stone-200/70'} space-y-2.5">
             <div class="flex justify-between items-start gap-2">
               <div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${i.Tipo==='Reventa'?'bg-purple-100 text-purple-700':'bg-stone-100 text-stone-600'}">${i.Tipo} • ${i.Categoria}</span>
+                <div class="flex flex-wrap gap-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${i.Tipo==='Reventa'?'bg-purple-100 text-purple-700':'bg-stone-100 text-stone-600'}">${i.Tipo}</span>
+                  ${i.PublicarTienda==='SI' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-brand">🛍️ En Tienda</span>` : ''}
+                </div>
                 <h4 class="font-bold text-stone-900 text-sm mt-1">${i.Nombre}</h4>
                 <p class="text-[11px] text-stone-500">Prov: ${i.ProveedorNombre || '-'} ${i.Tipo==='Reventa' ? '• Venta: $' + Number(i.PrecioVenta).toLocaleString('es-AR') : ''}</p>
               </div>
-              <div class="text-right shrink-0">
-                <p class="text-lg font-extrabold ${isLow ? 'text-red-600' : 'text-stone-900'}">${i.Stock}</p>
-                <p class="text-[10px] text-stone-400">Mín: ${i.StockMin} ${i.Unidad || ''}</p>
-              </div>
+              <div class="text-right shrink-0"><p class="text-lg font-extrabold ${isLow ? 'text-red-600' : 'text-stone-900'}">${i.Stock}</p><p class="text-[10px] text-stone-400">Mín: ${i.StockMin}</p></div>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
               <button onclick="modStock('${i.ID}', -1)" class="px-2.5 py-1 rounded-xl bg-stone-100 font-bold text-xs">-1</button>
               <button onclick="modStock('${i.ID}', 1)" class="px-2.5 py-1 rounded-xl bg-stone-100 font-bold text-xs">+1</button>
-              ${i.Tipo==='Reventa' ? `<button onclick="venderReventa('${i.ID}','${i.Nombre}',${i.PrecioVenta})" class="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold">Vender ($${Number(i.PrecioVenta).toLocaleString('es-AR')})</button>` : ''}
-              ${isLow && prov ? `<a href="https://wa.me/${cleanPhone(prov.WhatsApp)}?text=${encodeURIComponent(`Hola ${prov.Nombre}, desde ${DB.config.nombre_estudio} necesitamos reponer: ${i.Nombre}. ¿Tenés stock disponible?`)}" target="_blank" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold">Pedir WA</a>` : ''}
+              <button onclick="openModalInsumo('${i.ID}')" class="px-2.5 py-1 rounded-xl bg-stone-900 text-white font-bold text-xs">Editar</button>
+              ${i.Tipo==='Reventa' ? `<button onclick="venderReventa('${i.ID}','${i.Nombre.replace(/'/g, "\\'")}',${i.PrecioVenta})" class="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold">Vender</button>` : ''}
+              ${isLow && prov ? `<a href="https://wa.me/${cleanPhone(prov.WhatsApp)}?text=${encodeURIComponent(`Hola ${prov.Nombre}, necesitamos reponer: ${i.Nombre}.`)}" target="_blank" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold">Pedir WA</a>` : ''}
             </div>
           </div>`;
       }).join('');
 
       document.getElementById('proveedoresList').innerHTML = (DB.proveedores || []).map(p => `
         <div class="bg-white rounded-3xl p-4 border border-stone-200/70 flex justify-between items-center gap-2">
-          <div>
-            <h4 class="font-bold text-stone-900 text-sm">${p.Nombre}</h4>
-            <p class="text-xs text-stone-500">${p.Rubro} • ${p.WhatsApp}</p>
-            ${p.Notas ? `<p class="text-[11px] text-stone-400">${p.Notas}</p>` : ''}
-          </div>
+          <div><h4 class="font-bold text-stone-900 text-sm">${p.Nombre}</h4><p class="text-xs text-stone-500">${p.Rubro} • ${p.WhatsApp}</p></div>
           <div class="flex gap-1.5 shrink-0">
-            <a href="https://wa.me/${cleanPhone(p.WhatsApp)}?text=${encodeURIComponent(`Hola ${p.Nombre}, te escribimos desde ${DB.config.nombre_estudio} para hacer un pedido.`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">WA</a>
+            <a href="https://wa.me/${cleanPhone(p.WhatsApp)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">WA</a>
             <button onclick="openModalProveedor('${p.ID}')" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-xs font-bold">Editar</button>
           </div>
         </div>`).join('');
     }
 
-    async function modStock(id, delta) {
-      try { await apiPost('ajustarStock', { ID: id, Delta: delta }); await refreshData(); } catch (e) { showToast(e.message); }
+    async function entregarPedido(id) {
+      if (!confirm('¿Confirmar entrega y cobro? Descuenta stock y suma ingreso a Caja.')) return;
+      try { await apiPost('actualizarPedidoTienda', { ID: id, Estado: 'Entregado', MetodoPago: 'Efectivo' }); await refreshData(); } catch (e) { showToast(e.message); }
     }
-
+    async function cancelarPedido(id) {
+      try { await apiPost('actualizarPedidoTienda', { ID: id, Estado: 'Cancelado' }); await refreshData(); } catch (e) { showToast(e.message); }
+    }
+    async function modStock(id, delta) { try { await apiPost('ajustarStock', { ID: id, Delta: delta }); await refreshData(); } catch (e) { showToast(e.message); } }
     async function venderReventa(id, nom, precio) {
-      if (!confirm(`¿Registrar venta de 1x ${nom} por $${Number(precio).toLocaleString('es-AR')}? Se suma a Caja y descuenta stock.`)) return;
+      if (!confirm(`¿Registrar venta de 1x ${nom} por $${Number(precio).toLocaleString('es-AR')}?`)) return;
       try { await apiPost('venderReventa', { ID: id, Cantidad: 1, MetodoPago: 'Efectivo' }); await refreshData(); } catch (e) { showToast(e.message); }
     }
 
-    function openModalInsumo() {
-      const provs = (DB.proveedores || []).map(p => `<option value="${p.ID}|${p.Nombre}">${p.Nombre}</option>`).join('');
-      openModal('Nuevo Insumo / Producto Reventa', `
-        <input id="mi_nom" placeholder="Nombre del insumo o producto *" class="w-full rounded-xl border p-2.5 text-sm"/>
+    function openModalInsumo(id = '') {
+      TEMP_IMG_BASE64 = '';
+      const i = (DB.insumos || []).find(x => x.ID === id) || { Tipo: 'Insumo', Unidad: 'unidades', PublicarTienda: 'NO' };
+      const provs = (DB.proveedores || []).map(p => `<option value="${p.ID}|${p.Nombre}" ${i.ProveedorID===p.ID?'selected':''}>${p.Nombre}</option>`).join('');
+      openModal(id ? 'Editar Insumo / Producto' : 'Nuevo Insumo / Producto', `
+        <input type="hidden" id="mi_id" value="${i.ID || ''}"/>
+        <input id="mi_nom" value="${i.Nombre || ''}" placeholder="Nombre *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
-          <select id="mi_tipo" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option>Insumo</option><option>Reventa</option></select>
-          <input id="mi_cat" placeholder="Categoría (Facial, Láser...)" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <select id="mi_tipo" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option ${i.Tipo==='Insumo'?'selected':''}>Insumo</option><option ${i.Tipo==='Reventa'?'selected':''}>Reventa</option></select>
+          <input id="mi_cat" value="${i.Categoria || ''}" placeholder="Categoría (Skincare, Facial...)" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <input id="mi_stk" type="number" placeholder="Stock" class="w-full rounded-xl border p-2.5 text-sm"/>
-          <input id="mi_min" type="number" placeholder="Stock Mín" class="w-full rounded-xl border p-2.5 text-sm"/>
-          <input id="mi_uni" placeholder="Unidad" value="unidades" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <div><label class="text-[10px] font-semibold">Stock</label><input id="mi_stk" type="number" value="${i.Stock || 0}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[10px] font-semibold">Mínimo</label><input id="mi_min" type="number" value="${i.StockMin || 2}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[10px] font-semibold">Unidad</label><input id="mi_uni" value="${i.Unidad || 'unidades'}" class="w-full rounded-xl border p-2 text-sm"/></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <input id="mi_cos" type="number" placeholder="Costo $" class="w-full rounded-xl border p-2.5 text-sm"/>
-          <input id="mi_ven" type="number" placeholder="Precio Venta $ (si reventa)" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mi_cos" type="number" value="${i.Costo || 0}" placeholder="Costo $" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mi_ven" type="number" value="${i.PrecioVenta || 0}" placeholder="Precio Venta $" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
         <select id="mi_prv" class="w-full rounded-xl border p-2.5 text-sm bg-white">${provs}</select>
-        <button onclick="saveInsumo()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Insumo</button>
+        <div class="bg-brand-soft/60 p-3 rounded-2xl border border-orange-200/70 space-y-2">
+          <div class="flex items-center justify-between"><label class="text-xs font-bold text-brand">Publicar en Mini-Tienda Skincare</label>
+            <select id="mi_pub" class="rounded-xl border px-2.5 py-1 text-xs bg-white"><option ${i.PublicarTienda==='SI'?'selected':''}>SI</option><option ${i.PublicarTienda!=='SI'?'selected':''}>NO</option></select>
+          </div>
+          <textarea id="mi_des" rows="2" placeholder="Descripción para las clientas..." class="w-full rounded-xl border p-2 text-xs bg-white">${i.DescripcionTienda || ''}</textarea>
+          <input type="file" accept="image/*" onchange="handleTempImage(event)" class="text-xs w-full"/>
+        </div>
+        <button onclick="saveInsumo()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar</button>
       `);
     }
 
     async function saveInsumo() {
+      const id = document.getElementById('mi_id').value;
+      const old = (DB.insumos || []).find(x => x.ID === id) || {};
       const [pid, pnom] = (document.getElementById('mi_prv').value || '|').split('|');
       try {
         await apiPost('guardarInsumo', {
-          Nombre: document.getElementById('mi_nom').value,
-          Tipo: document.getElementById('mi_tipo').value,
-          Categoria: document.getElementById('mi_cat').value,
-          Stock: document.getElementById('mi_stk').value,
-          StockMin: document.getElementById('mi_min').value,
-          Unidad: document.getElementById('mi_uni').value,
-          Costo: document.getElementById('mi_cos').value,
-          PrecioVenta: document.getElementById('mi_ven').value || 0,
-          ProveedorID: pid, ProveedorNombre: pnom
+          ID: id, Nombre: document.getElementById('mi_nom').value, Tipo: document.getElementById('mi_tipo').value,
+          Categoria: document.getElementById('mi_cat').value, Stock: document.getElementById('mi_stk').value,
+          StockMin: document.getElementById('mi_min').value, Unidad: document.getElementById('mi_uni').value,
+          Costo: document.getElementById('mi_cos').value, PrecioVenta: document.getElementById('mi_ven').value || 0,
+          ProveedorID: pid, ProveedorNombre: pnom, PublicarTienda: document.getElementById('mi_pub').value,
+          DescripcionTienda: document.getElementById('mi_des').value, ImagenURL: old.ImagenURL || '', ImagenBase64: TEMP_IMG_BASE64
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
@@ -1144,230 +1393,244 @@
       openModal(id ? 'Editar Proveedor' : 'Nuevo Proveedor', `
         <input type="hidden" id="mpr_id" value="${p.ID || ''}"/>
         <input id="mpr_nom" value="${p.Nombre || ''}" placeholder="Nombre / Distribuidora *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <input id="mpr_rub" value="${p.Rubro || ''}" placeholder="Rubro (Geles, Activos, Descartables...)" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mpr_rub" value="${p.Rubro || ''}" placeholder="Rubro" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
           <input id="mpr_wa" value="${p.WhatsApp || ''}" placeholder="WhatsApp *" class="w-full rounded-xl border p-2.5 text-sm"/>
           <input id="mpr_em" value="${p.Email || ''}" placeholder="Email" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
-        <input id="mpr_not" value="${p.Notas || ''}" placeholder="Notas de entrega / mínimos" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mpr_not" value="${p.Notas || ''}" placeholder="Notas" class="w-full rounded-xl border p-2.5 text-sm"/>
         <button onclick="saveProveedor()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Proveedor</button>
       `);
     }
-
     async function saveProveedor() {
       try {
         await apiPost('guardarProveedor', {
-          ID: document.getElementById('mpr_id').value,
-          Nombre: document.getElementById('mpr_nom').value,
-          Rubro: document.getElementById('mpr_rub').value,
-          WhatsApp: document.getElementById('mpr_wa').value,
-          Email: document.getElementById('mpr_em').value,
-          Notas: document.getElementById('mpr_not').value
+          ID: document.getElementById('mpr_id').value, Nombre: document.getElementById('mpr_nom').value,
+          Rubro: document.getElementById('mpr_rub').value, WhatsApp: document.getElementById('mpr_wa').value,
+          Email: document.getElementById('mpr_em').value, Notas: document.getElementById('mpr_not').value
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
 
     // ========================================================================
-    // 6. SPOTS PUBLICITARIOS, GIFT CARDS, CUMPLEAÑOS Y LISTA DE ESPERA
+    // 7. MARKETING: SPOTS, ASESOR INTERACTIVO, GIFT CARDS, CUMPLES, ESPERA
     // ========================================================================
     function renderMarketing() {
-      // Spots / Banners
       document.getElementById('bannersAdminList').innerHTML = (DB.banners || []).map(b => `
-        <div class="rounded-3xl p-4 text-white shadow-sm space-y-2 relative overflow-hidden" style="background: linear-gradient(135deg, ${b.ColorFondo || '#d95f3c'} 0%, #1f1b18 100%);">
-          <div class="flex justify-between items-center">
-            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">${b.Badge}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.Activo==='SI'?'bg-emerald-400 text-stone-900':'bg-stone-500'}">${b.Activo==='SI'?'PUBLICADO':'PAUSADO'}</span>
-          </div>
+        <div class="rounded-3xl p-4 text-white shadow-sm space-y-2" style="background: linear-gradient(135deg, ${b.ColorFondo || '#d95f3c'} 0%, #1f1b18 100%);">
+          <div class="flex justify-between"><span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">${b.Badge}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.Activo==='SI'?'bg-emerald-400 text-stone-900':'bg-stone-500'}">${b.Activo==='SI'?'ACTIVO':'PAUSADO'}</span></div>
           <h4 class="font-editorial text-xl font-bold leading-tight">${b.Titulo}</h4>
           <p class="text-xs text-white/80">${b.Subtitulo}</p>
-          <div class="flex items-center justify-between pt-2">
+          <div class="flex justify-between pt-2">
             <span class="text-xs font-extrabold bg-white text-stone-900 px-2.5 py-0.5 rounded-full">${b.PrecioPromo || 'Promo'}</span>
-            <div class="flex gap-1.5">
-              <button onclick="openModalBanner('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-bold">Editar</button>
-              <button onclick="delBanner('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-red-500/80 text-xs font-bold">Borrar</button>
-            </div>
+            <div class="flex gap-1.5"><button onclick="openModalBanner('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-bold">Editar</button><button onclick="delBanner('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-red-500/80 text-xs font-bold">Borrar</button></div>
           </div>
         </div>`).join('');
 
-      // Gift Cards
+      document.getElementById('asesorReglasList').innerHTML = (DB.asesorReglas || []).map(r => `
+        <div class="bg-white rounded-2xl p-3.5 border border-stone-200/70 flex justify-between items-start gap-2 text-xs">
+          <div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${r.Area}</span>
+            <p class="font-bold text-stone-900 mt-1">${r.Objetivo}</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">→ ${r.ServicioNombre}</p>
+            <p class="text-[11px] text-stone-500">${r.Recomendacion}</p>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="openModalAsesorRegla('${r.ID}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[10px] font-bold">Editar</button>
+            <button onclick="delAsesorRegla('${r.ID}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-bold">Borrar</button>
+          </div>
+        </div>`).join('');
+
       document.getElementById('giftCardsList').innerHTML = (DB.giftcards || []).map(g => {
-        const msg = `🎁 ¡Hola ${g.ParaNombre}! *${g.DeNombre}* te regaló una Gift Card de *${DB.config.nombre_estudio}* ✨\n\n💝 Incluye: *${g.MontoOServicio}*\n🔑 Código: *${g.Codigo}*\n\n¡Escribinos para coordinar tu turno cuando quieras!`;
+        const msg = `🎁 ¡Hola ${g.ParaNombre}! *${g.DeNombre}* te regaló una Gift Card de *${DB.config.nombre_estudio}* ✨\n💝 Incluye: *${g.MontoOServicio}*\n🔑 Código: *${g.Codigo}*`;
         return `
           <div class="bg-white rounded-3xl p-4 border border-amber-200 space-y-2">
-            <div class="flex justify-between items-start">
-              <div>
-                <p class="text-xs font-extrabold text-amber-800">${g.Codigo}</p>
-                <p class="text-sm font-bold text-stone-900">Para: ${g.ParaNombre} <span class="text-xs font-normal text-stone-500">(De: ${g.DeNombre})</span></p>
-                <p class="text-xs text-stone-600">${g.MontoOServicio}</p>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${g.Estado==='Activa'?'bg-emerald-100 text-emerald-700':'bg-stone-200 text-stone-500'}">${g.Estado}</span>
-            </div>
-            <div class="flex gap-1.5 pt-1">
-              <a href="https://wa.me/${cleanPhone(g.WhatsApp)}?text=${encodeURIComponent(msg)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Enviar Gift Card WA</a>
-              ${g.Estado==='Activa' ? `<button onclick="canjearGC('${g.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Marcar Canjeada</button>` : ''}
-            </div>
+            <div class="flex justify-between"><div><p class="text-xs font-extrabold text-amber-800">${g.Codigo}</p><p class="text-sm font-bold">Para: ${g.ParaNombre} (De: ${g.DeNombre})</p><p class="text-xs text-stone-600">${g.MontoOServicio}</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full h-fit ${g.Estado==='Activa'?'bg-emerald-100 text-emerald-700':'bg-stone-200'}">${g.Estado}</span></div>
+            <div class="flex gap-1.5"><a href="https://wa.me/${cleanPhone(g.WhatsApp)}?text=${encodeURIComponent(msg)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Enviar WA</a>${g.Estado==='Activa'?`<button onclick="canjearGC('${g.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Canjear</button>`:''}</div>
           </div>`;
       }).join('');
 
-      // Cumpleaños del mes
       const mesActual = String(new Date().getMonth() + 1).padStart(2, '0');
       const cumples = (DB.pacientes || []).filter(p => p.Cumpleanos && String(p.Cumpleanos).slice(5, 7) === mesActual);
-      document.getElementById('cumplesList').innerHTML = cumples.length ? cumples.map(p => {
-        const msg = `🎂 ¡Feliz Cumpleaños ${p.Nombre}! Desde *${DB.config.nombre_estudio}* te regalamos un beneficio especial en tu mes para que vengas a mimarte ✨ ¿Coordinamos tu sesión?`;
-        return `
-          <div class="bg-white rounded-2xl p-3 border border-stone-200/70 flex justify-between items-center">
-            <div><p class="text-xs font-bold">${p.Nombre}</p><p class="text-[11px] text-stone-500">Cumple: ${formatDateAR(p.Cumpleanos)}</p></div>
-            <a href="https://wa.me/${cleanPhone(p.WhatsApp)}?text=${encodeURIComponent(msg)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-bold">Saludar WA 🎁</a>
-          </div>`;
-      }).join('') : '<p class="text-xs text-stone-400">No hay cumpleaños registrados este mes.</p>';
+      document.getElementById('cumplesList').innerHTML = cumples.length ? cumples.map(p => `
+        <div class="bg-white rounded-2xl p-3 border flex justify-between items-center text-xs">
+          <div><p class="font-bold">${p.Nombre}</p><p class="text-stone-500">Cumple: ${formatDateAR(p.Cumpleanos)}</p></div>
+          <a href="https://wa.me/${cleanPhone(p.WhatsApp)}?text=${encodeURIComponent(`🎂 ¡Feliz Cumpleaños ${p.Nombre}! Desde ${DB.config.nombre_estudio} te regalamos un beneficio especial en tu mes ✨`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-brand text-white font-bold">Saludar WA</a>
+        </div>`).join('') : '<p class="text-xs text-stone-400">Sin cumpleaños este mes.</p>';
 
-      // Lista de Espera
       const espera = (DB.listaEspera || []).filter(e => e.Estado === 'Esperando');
-      document.getElementById('esperaList').innerHTML = espera.length ? espera.map(e => {
-        const msg = `¡Hola ${e.Nombre}! ✨ Se acaba de liberar un horario en *${DB.config.nombre_estudio}* para *${e.ServicioNombre}* (${formatDateAR(e.FechaDeseada)} - ${e.FranjaHoraria}). ¿Lo querés reservar?`;
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border border-stone-200/70 flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <p class="text-xs font-bold text-stone-900">${e.Nombre} — ${e.ServicioNombre}</p>
-              <p class="text-[11px] text-stone-500">Busca: ${formatDateAR(e.FechaDeseada)} (${e.FranjaHoraria})</p>
-            </div>
-            <div class="flex gap-1.5">
-              <a href="https://wa.me/${cleanPhone(e.WhatsApp)}?text=${encodeURIComponent(msg)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Avisar Hueco WA</a>
-              <button onclick="cerrarEspera('${e.ID}')" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-xs font-bold">Listo</button>
-            </div>
-          </div>`;
-      }).join('') : '<p class="text-xs text-stone-400">No hay pacientes en lista de espera ahora.</p>';
+      document.getElementById('esperaList').innerHTML = espera.length ? espera.map(e => `
+        <div class="bg-white rounded-2xl p-3 border flex justify-between items-center gap-2 text-xs">
+          <div><p class="font-bold">${e.Nombre} — ${e.ServicioNombre}</p><p class="text-stone-500">${formatDateAR(e.FechaDeseada)} (${e.FranjaHoraria})</p></div>
+          <div class="flex gap-1.5">
+            <a href="https://wa.me/${cleanPhone(e.WhatsApp)}?text=${encodeURIComponent(`¡Hola ${e.Nombre}! Se liberó un horario para ${e.ServicioNombre} en ${DB.config.nombre_estudio} ✨ ¿Lo querés reservar?`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Avisar WA</a>
+            <button onclick="cerrarEspera('${e.ID}')" class="px-2.5 py-1.5 rounded-xl bg-stone-100 font-bold">Listo</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-stone-400">Sin pacientes en lista de espera.</p>';
+    }
+
+    function openModalAsesorRegla(id = '') {
+      const r = (DB.asesorReglas || []).find(x => x.ID === id) || { Area: 'Facial', Activo: 'SI' };
+      const srvs = (DB.servicios || []).map(s => `<option value="${s.ID}|${s.Nombre}" ${r.ServicioID===s.ID?'selected':''}>${s.Nombre}</option>`).join('');
+      openModal(id ? 'Editar Regla Asesor' : 'Nueva Regla del Asesor', `
+        <input type="hidden" id="mar_id" value="${r.ID || ''}"/>
+        <input id="mar_area" value="${r.Area || ''}" placeholder="Área (ej: Facial, Corporal, Depilación, Bienestar)" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mar_obj" value="${r.Objetivo || ''}" placeholder="Objetivo que elige la clienta *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <label class="text-xs font-semibold block">Tratamiento a recomendar:</label>
+        <select id="mar_srv" class="w-full rounded-xl border p-2.5 text-sm bg-white">${srvs}</select>
+        <textarea id="mar_rec" rows="2" placeholder="Explicación corta de por qué es ideal..." class="w-full rounded-xl border p-2.5 text-sm">${r.Recomendacion || ''}</textarea>
+        <button onclick="saveAsesorRegla()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Regla</button>
+      `);
+    }
+    async function saveAsesorRegla() {
+      const [sid, snom] = document.getElementById('mar_srv').value.split('|');
+      try {
+        await apiPost('guardarAsesorRegla', {
+          ID: document.getElementById('mar_id').value, Area: document.getElementById('mar_area').value,
+          Objetivo: document.getElementById('mar_obj').value, ServicioID: sid, ServicioNombre: snom,
+          Recomendacion: document.getElementById('mar_rec').value, Activo: 'SI'
+        });
+        closeModal(); await refreshData();
+      } catch (e) { showToast(e.message); }
+    }
+    async function delAsesorRegla(id) {
+      if (!confirm('¿Borrar esta regla del asesor?')) return;
+      try { await apiPost('eliminarAsesorRegla', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
     }
 
     function openModalBanner(id = '') {
       TEMP_IMG_BASE64 = '';
       const b = (DB.banners || []).find(x => x.ID === id) || { ColorFondo: DB.config.color_primario || '#d95f3c', Badge: '✨ PROMO', BotonTexto: 'Reservar Promo', Activo: 'SI' };
-      const srvs = `<option value="">(Solo desplazar al catálogo)</option>` + (DB.servicios || []).map(s => `<option value="${s.ID}" ${b.ServicioID===s.ID?'selected':''}>${s.Nombre}</option>`).join('');
-
-      openModal(id ? 'Editar Spot Publicitario' : 'Crear Spot / Banner', `
-        <!-- VISTA PREVIA EN VIVO -->
-        <div id="spotPreview" class="rounded-2xl p-4 text-white shadow space-y-1.5" style="background: linear-gradient(135deg, ${b.ColorFondo} 0%, #241e1b 100%);">
+      const srvs = `<option value="">(Solo ir al catálogo)</option>` + (DB.servicios || []).map(s => `<option value="${s.ID}" ${b.ServicioID===s.ID?'selected':''}>${s.Nombre}</option>`).join('');
+      openModal(id ? 'Editar Spot' : 'Crear Spot / Banner', `
+        <div id="spotPreview" class="rounded-2xl p-4 text-white shadow space-y-1" style="background: linear-gradient(135deg, ${b.ColorFondo} 0%, #241e1b 100%);">
           <div class="flex justify-between"><span id="pvBadge" class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">${b.Badge}</span><span id="pvPrecio" class="text-[11px] font-extrabold bg-white text-stone-900 px-2 py-0.5 rounded-full">${b.PrecioPromo || 'PROMO'}</span></div>
-          <h4 id="pvTit" class="font-editorial text-xl font-bold">${b.Titulo || 'Título de tu Promo o Jornada'}</h4>
-          <p id="pvSub" class="text-xs text-white/85">${b.Subtitulo || 'Descripción corta para tentar a tus pacientes...'}</p>
+          <h4 id="pvTit" class="font-editorial text-xl font-bold">${b.Titulo || 'Título de tu Promo'}</h4>
+          <p id="pvSub" class="text-xs text-white/85">${b.Subtitulo || 'Subtítulo...'}</p>
         </div>
-
         <input type="hidden" id="mb_id" value="${b.ID || ''}"/>
-        <input id="mb_tit" value="${b.Titulo || ''}" oninput="updateSpotPreview()" placeholder="Título llamativo (ej: 2x1 Hollywood Peel) *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <input id="mb_sub" value="${b.Subtitulo || ''}" oninput="updateSpotPreview()" placeholder="Subtítulo o detalle de la oferta" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mb_tit" value="${b.Titulo || ''}" oninput="updateSpotPreview()" placeholder="Título *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="mb_sub" value="${b.Subtitulo || ''}" oninput="updateSpotPreview()" placeholder="Subtítulo" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
-          <input id="mb_bad" value="${b.Badge || ''}" oninput="updateSpotPreview()" placeholder="Etiqueta (ej: 🔥 JORNADA)" class="w-full rounded-xl border p-2.5 text-sm"/>
-          <input id="mb_pre" value="${b.PrecioPromo || ''}" oninput="updateSpotPreview()" placeholder="Precio / Destacado (ej: 2x1)" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mb_bad" value="${b.Badge || ''}" oninput="updateSpotPreview()" placeholder="Etiqueta" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="mb_pre" value="${b.PrecioPromo || ''}" oninput="updateSpotPreview()" placeholder="Precio / Destacado" class="w-full rounded-xl border p-2.5 text-sm"/>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="text-[11px] font-semibold">Color de Fondo</label><input id="mb_col" type="color" value="${b.ColorFondo || '#d95f3c'}" oninput="updateSpotPreview()" class="w-full h-10 rounded-xl border"/></div>
-          <div><label class="text-[11px] font-semibold">Estado</label><select id="mb_act" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option ${b.Activo!=='NO'?'selected':''}>SI</option><option ${b.Activo==='NO'?'selected':''}>NO</option></select></div>
+          <input id="mb_col" type="color" value="${b.ColorFondo || '#d95f3c'}" oninput="updateSpotPreview()" class="w-full h-10 rounded-xl border"/>
+          <select id="mb_act" class="w-full rounded-xl border p-2 text-sm bg-white"><option ${b.Activo!=='NO'?'selected':''}>SI</option><option ${b.Activo==='NO'?'selected':''}>NO</option></select>
         </div>
-        <label class="text-[11px] font-semibold block">Al tocar el botón, llevar al tratamiento:</label>
         <select id="mb_srv" class="w-full rounded-xl border p-2.5 text-sm bg-white">${srvs}</select>
         <input id="mb_btn" value="${b.BotonTexto || 'Reservar Promo'}" placeholder="Texto del botón" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <div class="bg-stone-50 p-3 rounded-2xl border space-y-1">
-          <label class="text-xs font-bold block">Imagen de fondo (opcional)</label>
-          <input type="file" accept="image/*" onchange="handleTempImage(event)" class="text-xs w-full"/>
-        </div>
-        <button onclick="saveBanner()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Publicar Spot en el Index</button>
+        <input type="file" accept="image/*" onchange="handleTempImage(event)" class="text-xs w-full"/>
+        <button onclick="saveBanner()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Publicar Spot</button>
       `);
     }
-
     function updateSpotPreview() {
-      const col = document.getElementById('mb_col').value;
-      document.getElementById('spotPreview').style.background = `linear-gradient(135deg, ${col} 0%, #241e1b 100%)`;
+      document.getElementById('spotPreview').style.background = `linear-gradient(135deg, ${document.getElementById('mb_col').value} 0%, #241e1b 100%)`;
       document.getElementById('pvBadge').textContent = document.getElementById('mb_bad').value || '✨ PROMO';
       document.getElementById('pvPrecio').textContent = document.getElementById('mb_pre').value || 'PROMO';
-      document.getElementById('pvTit').textContent = document.getElementById('mb_tit').value || 'Título de tu Promo';
-      document.getElementById('pvSub').textContent = document.getElementById('mb_sub').value || 'Descripción...';
+      document.getElementById('pvTit').textContent = document.getElementById('mb_tit').value || 'Título';
+      document.getElementById('pvSub').textContent = document.getElementById('mb_sub').value || 'Subtítulo';
     }
-
     async function saveBanner() {
       const id = document.getElementById('mb_id').value;
       const old = (DB.banners || []).find(x => x.ID === id) || {};
       try {
         await apiPost('guardarBanner', {
-          ID: id,
-          Titulo: document.getElementById('mb_tit').value,
-          Subtitulo: document.getElementById('mb_sub').value,
-          Badge: document.getElementById('mb_bad').value,
-          PrecioPromo: document.getElementById('mb_pre').value,
-          ColorFondo: document.getElementById('mb_col').value,
-          Activo: document.getElementById('mb_act').value,
-          ServicioID: document.getElementById('mb_srv').value,
-          BotonTexto: document.getElementById('mb_btn').value,
-          ImagenURL: old.ImagenURL || '',
-          ImagenBase64: TEMP_IMG_BASE64
+          ID: id, Titulo: document.getElementById('mb_tit').value, Subtitulo: document.getElementById('mb_sub').value,
+          Badge: document.getElementById('mb_bad').value, PrecioPromo: document.getElementById('mb_pre').value,
+          ColorFondo: document.getElementById('mb_col').value, Activo: document.getElementById('mb_act').value,
+          ServicioID: document.getElementById('mb_srv').value, BotonTexto: document.getElementById('mb_btn').value,
+          ImagenURL: old.ImagenURL || '', ImagenBase64: TEMP_IMG_BASE64
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
-
-    async function delBanner(id) {
-      if (!confirm('¿Eliminar este spot publicitario?')) return;
-      try { await apiPost('eliminarBanner', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
-    }
+    async function delBanner(id) { if (!confirm('¿Eliminar spot?')) return; try { await apiPost('eliminarBanner', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); } }
 
     function openModalGiftCard() {
-      openModal('Emitir Gift Card Digital', `
-        <input id="gc_para" placeholder="Para (Nombre quien recibe) *" class="w-full rounded-xl border p-2.5 text-sm"/>
+      openModal('Emitir Gift Card', `
+        <input id="gc_para" placeholder="Para *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <input id="gc_de" placeholder="De parte de *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <input id="gc_wa" placeholder="WhatsApp para enviarla *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <input id="gc_mon" placeholder="Tratamiento o Monto (ej: Glow Facial $24.000) *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <button onclick="saveGiftCard()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Generar Gift Card</button>
+        <input id="gc_wa" placeholder="WhatsApp *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="gc_mon" placeholder="Tratamiento o Monto *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <button onclick="saveGiftCard()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Generar</button>
       `);
     }
-
     async function saveGiftCard() {
       try {
-        await apiPost('guardarGiftCard', {
-          ParaNombre: document.getElementById('gc_para').value,
-          DeNombre: document.getElementById('gc_de').value,
-          WhatsApp: document.getElementById('gc_wa').value,
-          MontoOServicio: document.getElementById('gc_mon').value
-        });
+        await apiPost('guardarGiftCard', { ParaNombre: document.getElementById('gc_para').value, DeNombre: document.getElementById('gc_de').value, WhatsApp: document.getElementById('gc_wa').value, MontoOServicio: document.getElementById('gc_mon').value });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
-
-    async function canjearGC(id) {
-      if (!confirm('¿Marcar esta Gift Card como canjeada?')) return;
-      try { await apiPost('canjearGiftCard', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
-    }
-
-    async function cerrarEspera(id) {
-      try { await apiPost('actualizarEspera', { ID: id, Estado: 'Contactada' }); await refreshData(); } catch (e) { showToast(e.message); }
-    }
+    async function canjearGC(id) { if (!confirm('¿Marcar canjeada?')) return; try { await apiPost('canjearGiftCard', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); } }
+    async function cerrarEspera(id) { try { await apiPost('actualizarEspera', { ID: id, Estado: 'Contactada' }); await refreshData(); } catch (e) { showToast(e.message); } }
 
     // ========================================================================
-    // 7. SERVICIOS CRUD
+    // 8. SERVICIOS (CON CUIDADOS PRE/POST) Y APARATOS / GABINETES
     // ========================================================================
     function renderServiciosAdmin() {
-      document.getElementById('serviciosAdminList').innerHTML = (DB.servicios || []).map(s => `
-        <div class="bg-white rounded-3xl p-4 border border-stone-200/70 flex justify-between items-start gap-2">
+      document.getElementById('aparatosList').innerHTML = (DB.aparatos || []).map(a => `
+        <div class="bg-white rounded-2xl p-3.5 border border-stone-200/70 flex justify-between items-center gap-2 text-xs">
           <div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${s.Categoria}</span>
-            <h4 class="font-bold text-stone-900 text-sm mt-1">${s.Nombre}</h4>
-            <p class="text-xs text-stone-500">$${Number(s.Precio).toLocaleString('es-AR')} • Seña $${Number(s.Sena).toLocaleString('es-AR')} • ${s.DuracionMin} min</p>
-            <p class="text-[11px] text-stone-400">Seguimiento cada ${s.DiasSeguimiento} días • Pack x${s.SesionesPack}</p>
+            <p class="font-bold text-stone-900">${a.Nombre}</p>
+            <p class="text-[11px] text-stone-500">Unidades simultáneas: <b>${a.Unidades}</b></p>
           </div>
-          <div class="flex flex-col gap-1 shrink-0">
-            <button onclick="openModalServicio('${s.ID}')" class="px-3 py-1 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>
-            <button onclick="delServicio('${s.ID}')" class="px-3 py-1 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Borrar</button>
+          <div class="flex gap-1">
+            <button onclick="openModalAparato('${a.ID}')" class="px-2 py-1 rounded-lg bg-stone-100 font-bold">Editar</button>
+            <button onclick="delAparato('${a.ID}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold">✕</button>
           </div>
+        </div>`).join('');
+
+      document.getElementById('serviciosAdminList').innerHTML = (DB.servicios || []).map(s => `
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/70 space-y-2">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${s.Categoria}</span>
+              ${s.Aparato ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">⚙️ ${s.Aparato}</span>` : ''}
+              <h4 class="font-bold text-stone-900 text-sm mt-1">${s.Nombre}</h4>
+              <p class="text-xs text-stone-500">$${Number(s.Precio).toLocaleString('es-AR')} • Seña $${Number(s.Sena).toLocaleString('es-AR')} • ${s.DuracionMin} min • Pack x${s.SesionesPack}</p>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button onclick="openModalServicio('${s.ID}')" class="px-3 py-1 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>
+              <button onclick="delServicio('${s.ID}')" class="px-3 py-1 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Borrar</button>
+            </div>
+          </div>
+          ${(s.CuidadosPre || s.CuidadosPost) ? `<div class="text-[11px] bg-amber-50/70 rounded-xl p-2 text-amber-900 space-y-0.5">
+            ${s.CuidadosPre ? `<p><b>Pre:</b> ${s.CuidadosPre}</p>` : ''}
+            ${s.CuidadosPost ? `<p><b>Post:</b> ${s.CuidadosPost}</p>` : ''}
+          </div>` : ''}
         </div>`).join('');
     }
 
+    function openModalAparato(id = '') {
+      const a = (DB.aparatos || []).find(x => x.ID === id) || { Unidades: 1, Activo: 'SI' };
+      openModal(id ? 'Editar Aparato / Gabinete' : 'Nuevo Aparato / Gabinete', `
+        <input type="hidden" id="ma_id" value="${a.ID || ''}"/>
+        <input id="ma_nom" value="${a.Nombre || ''}" placeholder="Nombre exacto (ej: VelaSlim, HIFU 25D, Gabinete Kine) *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="ma_uni" type="number" min="1" value="${a.Unidades || 1}" placeholder="Cantidad de equipos/camillas simultáneas" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <input id="ma_not" value="${a.Notas || ''}" placeholder="Notas" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <button onclick="saveAparato()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar</button>
+      `);
+    }
+    async function saveAparato() {
+      try {
+        await apiPost('guardarAparato', { ID: document.getElementById('ma_id').value, Nombre: document.getElementById('ma_nom').value, Unidades: document.getElementById('ma_uni').value, Notas: document.getElementById('ma_not').value, Activo: 'SI' });
+        closeModal(); await refreshData();
+      } catch (e) { showToast(e.message); }
+    }
+    async function delAparato(id) { if (!confirm('¿Eliminar aparato?')) return; try { await apiPost('eliminarAparato', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); } }
+
     function openModalServicio(id = '') {
       const s = (DB.servicios || []).find(x => x.ID === id) || { DuracionMin: 60, DiasSeguimiento: 21, SesionesPack: 1, Activo: 'SI' };
-      openModal(id ? 'Editar Tratamiento' : 'Nuevo Tratamiento', `
+      const apaOpts = `<option value="">(Sin control de aparato)</option>` + (DB.aparatos || []).map(a => `<option value="${a.Nombre}" ${s.Aparato===a.Nombre?'selected':''}>${a.Nombre} (${a.Unidades} u.)</option>`).join('');
+      openModal(id ? 'Editar Tratamiento y Cuidados' : 'Nuevo Tratamiento', `
         <input type="hidden" id="ms_id" value="${s.ID || ''}"/>
         <input id="ms_nom" value="${s.Nombre || ''}" placeholder="Nombre del tratamiento *" class="w-full rounded-xl border p-2.5 text-sm"/>
         <div class="grid grid-cols-2 gap-2">
           <input id="ms_cat" value="${s.Categoria || 'Estética Facial'}" placeholder="Categoría" class="w-full rounded-xl border p-2.5 text-sm"/>
-          <input id="ms_apa" value="${s.Aparato || ''}" placeholder="Equipo / Aparato" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <select id="ms_apa" class="w-full rounded-xl border p-2.5 text-sm bg-white">${apaOpts}</select>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <input id="ms_pre" type="number" value="${s.Precio || ''}" placeholder="Precio $ *" class="w-full rounded-xl border p-2.5 text-sm"/>
@@ -1375,57 +1638,51 @@
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div><label class="text-[10px] font-semibold">Duración min</label><input id="ms_dur" type="number" value="${s.DuracionMin}" class="w-full rounded-xl border p-2 text-sm"/></div>
-          <div><label class="text-[10px] font-semibold">Aviso (días)</label><input id="ms_dia" type="number" value="${s.DiasSeguimiento}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[10px] font-semibold">Aviso días</label><input id="ms_dia" type="number" value="${s.DiasSeguimiento}" class="w-full rounded-xl border p-2 text-sm"/></div>
           <div><label class="text-[10px] font-semibold">Pack ses.</label><input id="ms_pac" type="number" value="${s.SesionesPack}" class="w-full rounded-xl border p-2 text-sm"/></div>
         </div>
-        <textarea id="ms_des" rows="2" placeholder="Descripción para la clienta..." class="w-full rounded-xl border p-2.5 text-sm">${s.Descripcion || ''}</textarea>
+        <textarea id="ms_des" rows="2" placeholder="Descripción comercial..." class="w-full rounded-xl border p-2.5 text-sm">${s.Descripcion || ''}</textarea>
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-2">
+          <label class="text-xs font-extrabold text-amber-900 block">📋 Cuidados Previos (se muestran al agendar y por WA/Gmail)</label>
+          <textarea id="ms_cpre" rows="2" placeholder="Ej: Rasurar 24hs antes, sin cremas ni maquillaje..." class="w-full rounded-xl border p-2 text-xs bg-white">${s.CuidadosPre || ''}</textarea>
+          <label class="text-xs font-extrabold text-amber-900 block">🌿 Cuidados Posteriores (se envían al completar)</label>
+          <textarea id="ms_cpos" rows="2" placeholder="Ej: Usar protector SPF 50+, evitar sol y pileta 48hs..." class="w-full rounded-xl border p-2 text-xs bg-white">${s.CuidadosPost || ''}</textarea>
+        </div>
         <button onclick="saveServicio()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Tratamiento</button>
       `);
     }
-
     async function saveServicio() {
       try {
         await apiPost('guardarServicio', {
-          ID: document.getElementById('ms_id').value,
-          Nombre: document.getElementById('ms_nom').value,
-          Categoria: document.getElementById('ms_cat').value,
-          Aparato: document.getElementById('ms_apa').value,
-          Precio: document.getElementById('ms_pre').value,
-          Sena: document.getElementById('ms_sen').value,
-          DuracionMin: document.getElementById('ms_dur').value,
-          DiasSeguimiento: document.getElementById('ms_dia').value,
-          SesionesPack: document.getElementById('ms_pac').value,
-          Descripcion: document.getElementById('ms_des').value,
-          Activo: 'SI'
+          ID: document.getElementById('ms_id').value, Nombre: document.getElementById('ms_nom').value,
+          Categoria: document.getElementById('ms_cat').value, Aparato: document.getElementById('ms_apa').value,
+          Precio: document.getElementById('ms_pre').value, Sena: document.getElementById('ms_sen').value,
+          DuracionMin: document.getElementById('ms_dur').value, DiasSeguimiento: document.getElementById('ms_dia').value,
+          SesionesPack: document.getElementById('ms_pac').value, Descripcion: document.getElementById('ms_des').value,
+          CuidadosPre: document.getElementById('ms_cpre').value, CuidadosPost: document.getElementById('ms_cpos').value, Activo: 'SI'
         });
         closeModal(); await refreshData();
       } catch (e) { showToast(e.message); }
     }
-
-    async function delServicio(id) {
-      if (!confirm('¿Eliminar este servicio?')) return;
-      try { await apiPost('eliminarServicio', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
-    }
+    async function delServicio(id) { if (!confirm('¿Eliminar servicio?')) return; try { await apiPost('eliminarServicio', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); } }
 
     // ========================================================================
-    // 8. CONFIGURACIÓN GENERAL
+    // 9. CONFIGURACIÓN GENERAL
     // ========================================================================
-    const CFG_KEYS = ['nombre_estudio','subtitulo','color_primario','whatsapp_duena','email_duena','enviar_gmail','logo_url','alias_pago','titular_pago','direccion','horarios_texto','obras_sociales','hora_inicio','hora_fin','intervalo_min','puntos_para_premio','texto_premio'];
+    const CFG_KEYS = [
+      'nombre_estudio','subtitulo','color_primario','whatsapp_duena','email_duena','enviar_gmail','logo_url',
+      'alias_pago','titular_pago','direccion','horarios_texto','obras_sociales','hora_inicio','hora_fin','intervalo_min',
+      'puntos_para_premio','texto_premio','activar_asesor','activar_tienda','permitir_reprogramacion','horas_min_reprogramacion',
+      'puntos_referida','texto_referida','umbral_amarillo_ausencias','umbral_rojo_ausencias'
+    ];
 
     function renderConfig() {
       const c = DB.config || {};
-      CFG_KEYS.forEach(k => {
-        const el = document.getElementById('cfg_' + k);
-        if (el && c[k] !== undefined) el.value = c[k];
-      });
-
+      CFG_KEYS.forEach(k => { const el = document.getElementById('cfg_' + k); if (el && c[k] !== undefined) el.value = c[k]; });
       document.getElementById('cfgStaffContacts').innerHTML = (DB.empleados || []).map(e => `
         <div class="flex items-center justify-between bg-stone-50 rounded-2xl p-3 text-xs">
-          <div>
-            <p class="font-bold text-stone-900">${e.Nombre} <span class="text-stone-400 font-normal">(${e.Rol})</span></p>
-            <p class="text-[11px] text-stone-500">WA: ${e.WhatsApp || '-'} • Email: ${e.Email || '-'}</p>
-          </div>
-          ${SESSION.user.Rol === 'Dueña' ? `<button onclick="openModalEmpleado('${e.ID}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 font-bold text-stone-700">Editar</button>` : ''}
+          <div><p class="font-bold">${e.Nombre} <span class="text-stone-400 font-normal">(${e.Rol})</span></p><p class="text-[11px] text-stone-500">WA: ${e.WhatsApp || '-'} • Email: ${e.Email || '-'}</p></div>
+          ${SESSION.user.Rol === 'Dueña' ? `<button onclick="openModalEmpleado('${e.ID}')" class="px-2.5 py-1 rounded-lg bg-white border font-bold">Editar</button>` : ''}
         </div>`).join('');
     }
 
@@ -1433,16 +1690,13 @@
       const btn = document.getElementById('btnSaveConfig');
       btn.disabled = true; btn.textContent = 'Guardando...';
       const payload = {};
-      CFG_KEYS.forEach(k => {
-        const el = document.getElementById('cfg_' + k);
-        if (el) payload[k] = el.value;
-      });
+      CFG_KEYS.forEach(k => { const el = document.getElementById('cfg_' + k); if (el) payload[k] = el.value; });
       try {
         await apiPost('guardarConfig', payload);
         await refreshData();
-        showToast('¡Configuración aplicada en toda la app! ✨');
+        showToast('¡Configuración guardada y aplicada! ✨');
       } catch (e) { showToast(e.message); }
-      finally { btn.disabled = false; btn.textContent = 'Guardar Configuración'; }
+      finally { btn.disabled = false; btn.textContent = 'Guardar Toda la Configuración'; }
     }
 
     // ========================================================================
@@ -1455,34 +1709,29 @@
       lucide.createIcons();
     }
     function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
-
     function handleTempImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const scale = Math.min(1, 900 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           TEMP_IMG_BASE64 = canvas.toDataURL('image/jpeg', 0.72);
-          showToast('Imagen lista para subir ✓');
+          showToast('Imagen lista ✓');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     function cleanPhone(p) { return String(p || '').replace(/[^\d]/g, ''); }
     function toLocalISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function formatDateAR(iso) { if (!iso) return '-'; const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; }
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
+      t.textContent = msg; t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 3200);
     }
   </script>
