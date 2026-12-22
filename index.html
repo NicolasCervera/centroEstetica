@@ -4,17 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Panacea | Kinesiología & Estética</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- PWA Instalable -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#d95f3c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Panacea">
   <link rel="apple-touch-icon" href="icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
       --brand: #d95f3c;
@@ -38,6 +40,7 @@
     .fade-in { animation: fadeIn 0.28s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .glass-bar { background: rgba(252, 249, 246, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .mp-btn { background: linear-gradient(135deg, #009ee3 0%, #007eb5 100%); }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
@@ -47,7 +50,7 @@
     <!-- LOADER -->
     <div id="appLoader" class="fixed inset-0 z-50 bg-[#fcf9f6] flex flex-col items-center justify-center gap-3">
       <div class="w-12 h-12 rounded-full border-4 border-orange-100 border-t-[var(--brand)] animate-spin"></div>
-      <p class="font-editorial italic text-xl text-stone-700">Panacea...</p>
+      <p id="loaderText" class="font-editorial italic text-xl text-stone-700">Panacea...</p>
     </div>
 
     <!-- HEADER -->
@@ -129,7 +132,6 @@
 
           <div id="selectedServiceBadge" class="bg-brand-soft border border-orange-200/70 rounded-2xl p-3.5 flex items-center justify-between text-xs"></div>
 
-          <!-- Aviso Cuidados Previos -->
           <div id="preCareBox" class="hidden bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 space-y-1">
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
               <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Cuidados Previos a tener en cuenta
@@ -137,7 +139,6 @@
             <p id="preCareText" class="text-xs text-amber-900/90 leading-relaxed"></p>
           </div>
 
-          <!-- Zona y Modalidad -->
           <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -155,13 +156,11 @@
             </div>
           </div>
 
-          <!-- Profesional -->
           <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 space-y-2.5">
             <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Profesional</label>
             <div id="staffList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
-          <!-- Fecha -->
           <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 space-y-3">
             <div class="flex items-center justify-between">
               <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Día</label>
@@ -170,7 +169,6 @@
             <div id="datePills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
-          <!-- Horarios -->
           <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 space-y-3">
             <div class="flex items-center justify-between">
               <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Horarios disponibles</label>
@@ -203,7 +201,7 @@
               <input id="inpWa" type="tel" placeholder="Ej: 3875050948" class="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-[var(--brand)]" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">Email <span class="text-stone-400 font-normal">(Opcional — avisos y cuidados por Gmail)</span></label>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Email <span class="text-stone-400 font-normal">(Opcional — avisos y comprobante por Gmail)</span></label>
               <input id="inpEmail" type="email" placeholder="tunombre@gmail.com" class="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-[var(--brand)]" />
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -218,25 +216,26 @@
             </div>
             <div class="bg-brand-soft/60 border border-orange-200/60 rounded-2xl p-3">
               <label class="block text-[11px] font-bold text-brand mb-1">¿Te recomendó una amiga? Código de Referida (Opcional)</label>
-              <input id="inpRefCode" type="text" placeholder="Ej: PANA-CLAR42" class="w-full bg-white rounded-xl border border-stone-200 px-3 py-2 text-xs uppercase font-bold tracking-wider focus:outline-none focus:border-[var(--brand)]" />
+              <input id="inpRefCode" type="text" placeholder="Ej: PANA-CLAR11" class="w-full bg-white rounded-xl border border-stone-200 px-3 py-2 text-xs uppercase font-bold tracking-wider focus:outline-none focus:border-[var(--brand)]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-stone-700 mb-1">Observaciones</label>
               <textarea id="inpNotas" rows="2" placeholder="Ej: Promo 2x1, obra social IPS, primera vez..." class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand)]"></textarea>
             </div>
             <button onclick="validateStep3()" class="w-full bg-brand text-white font-semibold py-3.5 rounded-2xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
-              Revisar y Señar <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              Elegir Forma de Pago <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <!-- PASO 4: SEÑA -->
+        <!-- PASO 4: FORMA DE PAGO (MERCADO PAGO SEÑA / COMPLETO O TRANSFERENCIA ALIAS) -->
         <div id="step4" class="hidden space-y-4 fade-in">
           <div class="flex items-center gap-2">
             <button onclick="goStep(3)" class="p-2 rounded-full bg-white border border-stone-200 text-stone-600"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-            <h2 class="font-editorial text-2xl font-bold text-stone-900">Confirmar Turno</h2>
+            <h2 class="font-editorial text-2xl font-bold text-stone-900">Confirmar y Abonar</h2>
           </div>
 
+          <!-- Resumen del Turno -->
           <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/70 space-y-3 text-sm">
             <div class="flex justify-between items-start pb-3 border-b border-stone-100">
               <div>
@@ -252,12 +251,58 @@
             </div>
           </div>
 
-          <div class="bg-brand-soft border border-orange-200/80 rounded-3xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-brand">Seña para congelar turno</span>
-              <span id="sumSena" class="text-lg font-extrabold text-brand"></span>
+          <!-- SELECTOR DE MODALIDAD DE PAGO -->
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-stone-500 px-1">¿Cómo querés abonar?</p>
+
+            <!-- OPCIÓN A: MERCADO PAGO SEÑA -->
+            <div id="optMpSena" onclick="selectPaymentMode('mp_sena')" class="hidden bg-white rounded-3xl p-4 border-2 border-stone-200 cursor-pointer transition space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+                  <div>
+                    <p class="text-sm font-bold text-stone-900">Pagar Seña con Mercado Pago</p>
+                    <p class="text-[11px] text-stone-500">Confirmación automática al instante</p>
+                  </div>
+                </div>
+                <span id="mpSenaMonto" class="font-extrabold text-sky-600 text-base">$0</span>
+              </div>
+              <p id="mpSenaSaldoHint" class="text-[11px] text-stone-400 pl-10"></p>
             </div>
-            <p class="text-xs text-stone-600">Transferí al Alias (si venís por Obra Social o Pack ya abonado, podés confirmar directo):</p>
+
+            <!-- OPCIÓN B: MERCADO PAGO SERVICIO COMPLETO -->
+            <div id="optMpTotal" onclick="selectPaymentMode('mp_total')" class="hidden bg-white rounded-3xl p-4 border-2 border-stone-200 cursor-pointer transition space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="badge-check" class="w-4 h-4"></i></span>
+                  <div>
+                    <p class="text-sm font-bold text-stone-900">Pagar Servicio Completo (MP)</p>
+                    <p class="text-[11px] text-stone-500">Abonás el 100% ahora y venís sin pagar nada</p>
+                  </div>
+                </div>
+                <span id="mpTotalMonto" class="font-extrabold text-emerald-700 text-base">$0</span>
+              </div>
+              <p class="text-[11px] text-emerald-700 font-semibold pl-10">✓ Saldo pendiente en consultorio: $0</p>
+            </div>
+
+            <!-- OPCIÓN C: TRANSFERENCIA ALIAS / MANUAL / OBRA SOCIAL -->
+            <div id="optManual" onclick="selectPaymentMode('manual')" class="bg-white rounded-3xl p-4 border-2 border-stone-200 cursor-pointer transition space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-brand-soft text-brand flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                  <div>
+                    <p class="text-sm font-bold text-stone-900">Transferencia por Alias / Obra Social</p>
+                    <p class="text-[11px] text-stone-500">Transferís al Alias o confirmás Pack/Obra Social</p>
+                  </div>
+                </div>
+                <span id="sumSena" class="font-extrabold text-brand text-sm">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DETALLE TRANSFERENCIA MANUAL (solo visible si elige manual) -->
+          <div id="manualTransferBox" class="bg-brand-soft border border-orange-200/80 rounded-3xl p-5 space-y-3 fade-in">
+            <p class="text-xs text-stone-600">Transferí la seña al siguiente Alias (si venís por Obra Social o Pack ya abonado, podés confirmar sin adjuntar):</p>
             <div class="bg-white rounded-2xl p-3 flex items-center justify-between border border-orange-100">
               <div>
                 <p id="cfgAlias" class="font-bold text-sm text-stone-900 select-all">PANACEA.KYE.MP</p>
@@ -269,9 +314,9 @@
             </div>
             <div class="pt-1">
               <label class="block text-xs font-semibold text-stone-700 mb-1.5">Adjuntar comprobante (opcional ahora o por WhatsApp)</label>
-              <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-orange-300 rounded-2xl cursor-pointer bg-white/80 hover:bg-white transition overflow-hidden relative">
+              <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-orange-300 rounded-2xl cursor-pointer bg-white/80 hover:bg-white transition overflow-hidden relative">
                 <div id="uploadPlaceholder" class="flex flex-col items-center justify-center text-center p-2">
-                  <i data-lucide="upload-cloud" class="w-6 h-6 text-brand mb-1"></i>
+                  <i data-lucide="upload-cloud" class="w-5 h-5 text-brand mb-1"></i>
                   <span class="text-xs font-medium text-stone-600">Tocá para subir captura</span>
                 </div>
                 <img id="receiptPreview" class="hidden w-full h-full object-cover" />
@@ -280,19 +325,35 @@
             </div>
           </div>
 
+          <!-- AVISO SEGURIDAD MERCADO PAGO (visible si elige MP) -->
+          <div id="mpInfoBox" class="hidden bg-sky-50 border border-sky-200 rounded-3xl p-4 text-xs text-sky-900 space-y-1 fade-in">
+            <p class="font-bold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i> Pago seguro con Mercado Pago</p>
+            <p class="text-[11px] text-sky-800">Te redirigimos a Mercado Pago (dinero en cuenta, débito o crédito). Apenas se acredite, tu turno queda <b>Confirmado automáticamente</b>.</p>
+          </div>
+
           <button id="btnSubmitBooking" onclick="submitBooking()" class="w-full bg-brand text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
             <i data-lucide="check-circle" class="w-5 h-5"></i> Confirmar Solicitud
           </button>
         </div>
 
-        <!-- ÉXITO + CUIDADOS PRE/POST + CÓDIGO REFERIDA -->
+        <!-- ÉXITO + ESTADO DE PAGO + CUIDADOS PRE/POST -->
         <div id="stepSuccess" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-stone-200/70 text-center space-y-4 fade-in">
-          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+          <div id="successIconWrap" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
             <i data-lucide="sparkles" class="w-8 h-8"></i>
           </div>
           <div>
-            <h2 class="font-editorial text-3xl font-bold text-stone-900">¡Turno Registrado!</h2>
+            <h2 id="successTitle" class="font-editorial text-3xl font-bold text-stone-900">¡Turno Registrado!</h2>
             <p class="text-xs text-stone-500 mt-1" id="successDetail"></p>
+          </div>
+
+          <!-- Comprobante Financiero (Pago MP o Saldo) -->
+          <div id="successPaySummary" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-left space-y-1"></div>
+
+          <!-- Botón reintentar MP si falló o quedó pendiente -->
+          <div id="successMpRetryWrap" class="hidden space-y-2">
+            <button id="btnRetryMp" onclick="retryLastMpPayment()" class="w-full mp-btn text-white font-bold py-3 rounded-2xl text-xs shadow">
+              💳 Reintentar pago con Mercado Pago
+            </button>
           </div>
 
           <div id="successCareBox" class="hidden text-left bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2 text-xs">
@@ -324,12 +385,12 @@
       </section>
 
       <!-- ============================================================== -->
-      <!-- VISTA 3: MI ESPACIO (PUNTOS, REFERIDAS, MEDIDAS, REPROGRAMAR)  -->
+      <!-- VISTA 3: MI ESPACIO (PUNTOS, PAGOS MP, MEDIDAS, REPROGRAMAR)   -->
       <!-- ============================================================== -->
       <section id="viewMiEspacio" class="hidden space-y-4 fade-in">
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/70 space-y-3">
           <h2 class="font-editorial text-2xl font-bold text-stone-900">Mi Espacio Panacea</h2>
-          <p class="text-xs text-stone-500">Ingresá tu WhatsApp para ver tus turnos, reprogramar, ver cuidados, tu evolución de medidas y tu código de referidas.</p>
+          <p class="text-xs text-stone-500">Ingresá tu WhatsApp para ver tus turnos, pagos acreditados, saldos pendientes, cuidados, medidas y tu código de referidas.</p>
           <div class="flex gap-2">
             <input id="lookupWa" type="tel" placeholder="Tu WhatsApp (ej: 3875222111)" class="flex-1 rounded-2xl border border-stone-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand)]" />
             <button onclick="searchClientProfile()" class="bg-brand text-white px-5 rounded-2xl font-semibold text-sm">Ver</button>
@@ -350,7 +411,7 @@
             <p class="text-xs opacity-90" id="profRewardText"></p>
           </div>
 
-          <!-- Programa de Referidas ("Traé una amiga") -->
+          <!-- Referidas -->
           <div id="profRefCard" class="bg-white rounded-3xl p-4 border border-orange-200/80 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">👯‍♀️ Programa Traé una Amiga</span>
@@ -363,21 +424,16 @@
             </div>
           </div>
 
-          <!-- Progreso Pack -->
+          <!-- Pack -->
           <div id="packProgressCard" class="hidden bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-2">
             <div class="flex justify-between items-center">
-              <div>
-                <p class="text-[10px] font-bold uppercase text-stone-400">Tratamiento en Curso</p>
-                <p id="packTitle" class="text-sm font-bold text-stone-900"></p>
-              </div>
+              <div><p class="text-[10px] font-bold uppercase text-stone-400">Tratamiento en Curso</p><p id="packTitle" class="text-sm font-bold text-stone-900"></p></div>
               <span id="packCount" class="px-2.5 py-1 rounded-xl bg-brand-soft text-brand text-xs font-extrabold"></span>
             </div>
-            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
-              <div id="packBar" class="h-full bg-brand rounded-full transition-all"></div>
-            </div>
+            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden"><div id="packBar" class="h-full bg-brand rounded-full transition-all"></div></div>
           </div>
 
-          <!-- Evolución Medidas & Nutrición -->
+          <!-- Medidas -->
           <div id="profMedidasBox" class="hidden bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-700">📏 Mi Evolución Corporal & Nutrición</h3>
@@ -392,9 +448,9 @@
             <div id="profGiftCardsList" class="space-y-2"></div>
           </div>
 
-          <!-- Mis Turnos (con Cuidados Pre/Post + Reprogramación 24hs) -->
+          <!-- Mis Turnos (con Pagos MP, Saldos, Cuidados y Reprogramación) -->
           <div class="space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 px-1">Mis Turnos y Protocolos</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 px-1">Mis Turnos, Pagos y Protocolos</h3>
             <div id="profTurnosList" class="space-y-3"></div>
           </div>
 
@@ -433,10 +489,7 @@
         </div>
 
         <div class="rounded-3xl p-5 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/70 space-y-3">
-          <div class="flex items-center gap-2 text-brand">
-            <i data-lucide="gift" class="w-5 h-5"></i>
-            <h3 class="font-editorial text-2xl font-bold">Regalá una Experiencia Panacea</h3>
-          </div>
+          <div class="flex items-center gap-2 text-brand"><i data-lucide="gift" class="w-5 h-5"></i><h3 class="font-editorial text-2xl font-bold">Regalá una Experiencia Panacea</h3></div>
           <p class="text-xs text-stone-600 leading-relaxed">Cumpleaños o fechas especiales: te preparamos una Gift Card digital lista para regalar por WhatsApp.</p>
           <a id="btnAskGiftCard" href="#" target="_blank" class="inline-flex items-center gap-2 bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">
             <i data-lucide="message-circle" class="w-4 h-4"></i> Pedir Gift Card por WhatsApp
@@ -446,10 +499,7 @@
         <button onclick="openWaitlistModal()" class="w-full bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between text-left hover:border-[var(--brand)] transition">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
-            <div>
-              <p class="text-sm font-bold text-stone-900">Lista de Espera Prioritaria</p>
-              <p class="text-xs text-stone-500">Te avisamos primero si se libera un turno</p>
-            </div>
+            <div><p class="text-sm font-bold text-stone-900">Lista de Espera Prioritaria</p><p class="text-xs text-stone-500">Te avisamos primero si se libera un turno</p></div>
           </div>
           <i data-lucide="chevron-right" class="w-5 h-5 text-stone-400"></i>
         </button>
@@ -458,42 +508,24 @@
 
     <!-- NAVEGACIÓN INFERIOR -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass-bar border-t border-stone-200/80 px-4 py-2.5 flex justify-around items-center z-40">
-      <button onclick="switchTab('Reservar')" id="navReservar" class="flex flex-col items-center gap-1 text-brand">
-        <i data-lucide="calendar-heart" class="w-5 h-5"></i>
-        <span class="text-[11px] font-bold">Turnos</span>
-      </button>
-      <button onclick="switchTab('Tienda')" id="navTienda" class="flex flex-col items-center gap-1 text-stone-400">
-        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium">Tienda</span>
-      </button>
-      <button onclick="switchTab('MiEspacio')" id="navMiEspacio" class="flex flex-col items-center gap-1 text-stone-400">
-        <i data-lucide="sparkles" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium">Mi Espacio</span>
-      </button>
-      <button onclick="switchTab('Info')" id="navInfo" class="flex flex-col items-center gap-1 text-stone-400">
-        <i data-lucide="flower-2" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium">Panacea</span>
-      </button>
+      <button onclick="switchTab('Reservar')" id="navReservar" class="flex flex-col items-center gap-1 text-brand"><i data-lucide="calendar-heart" class="w-5 h-5"></i><span class="text-[11px] font-bold">Turnos</span></button>
+      <button onclick="switchTab('Tienda')" id="navTienda" class="flex flex-col items-center gap-1 text-stone-400"><i data-lucide="shopping-bag" class="w-5 h-5"></i><span class="text-[11px] font-medium">Tienda</span></button>
+      <button onclick="switchTab('MiEspacio')" id="navMiEspacio" class="flex flex-col items-center gap-1 text-stone-400"><i data-lucide="sparkles" class="w-5 h-5"></i><span class="text-[11px] font-medium">Mi Espacio</span></button>
+      <button onclick="switchTab('Info')" id="navInfo" class="flex flex-col items-center gap-1 text-stone-400"><i data-lucide="flower-2" class="w-5 h-5"></i><span class="text-[11px] font-medium">Panacea</span></button>
     </nav>
 
-    <!-- ==================== MODAL ASESOR INTERACTIVO ==================== -->
+    <!-- MODAL ASESOR -->
     <div id="asesorModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl p-5 space-y-4 fade-in">
-        <div class="flex justify-between items-center">
-          <h3 class="font-editorial text-2xl font-bold text-stone-900">✨ Asesor Panacea</h3>
-          <button onclick="closeModal('asesorModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
+        <div class="flex justify-between items-center"><h3 class="font-editorial text-2xl font-bold text-stone-900">✨ Asesor Panacea</h3><button onclick="closeModal('asesorModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
         <div id="asesorContent" class="space-y-3"></div>
       </div>
     </div>
 
-    <!-- ==================== MODAL RESERVAR PRODUCTO TIENDA ==================== -->
+    <!-- MODAL TIENDA -->
     <div id="tiendaModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 fade-in">
-        <div class="flex justify-between items-center">
-          <h3 class="font-editorial text-2xl font-bold text-stone-900">Separar Producto</h3>
-          <button onclick="closeModal('tiendaModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
+        <div class="flex justify-between items-center"><h3 class="font-editorial text-2xl font-bold text-stone-900">Separar Producto</h3><button onclick="closeModal('tiendaModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
         <div id="tmProdInfo" class="bg-brand-soft rounded-2xl p-3 text-xs"></div>
         <div class="space-y-3">
           <input id="tmNombre" placeholder="Tu Nombre *" class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm" />
@@ -507,43 +539,29 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL REPROGRAMAR TURNO (REGLA 24HS) ==================== -->
+    <!-- MODAL REPROGRAMAR -->
     <div id="reprogModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 fade-in">
-        <div class="flex justify-between items-center">
-          <h3 class="font-editorial text-2xl font-bold text-stone-900">Reprogramar Turno</h3>
-          <button onclick="closeModal('reprogModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
+        <div class="flex justify-between items-center"><h3 class="font-editorial text-2xl font-bold text-stone-900">Reprogramar Turno</h3><button onclick="closeModal('reprogModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
         <p id="reprogInfo" class="text-xs text-stone-600 bg-stone-50 p-3 rounded-2xl"></p>
         <div class="space-y-3">
-          <div>
-            <label class="text-xs font-bold text-stone-600 block mb-1">Nueva Fecha</label>
-            <input id="reprogFecha" type="date" onchange="renderReprogSlots()" class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-stone-600 block mb-1">Nuevo Horario Libre</label>
-            <div id="reprogSlots" class="grid grid-cols-3 gap-2"></div>
-          </div>
+          <div><label class="text-xs font-bold text-stone-600 block mb-1">Nueva Fecha</label><input id="reprogFecha" type="date" onchange="renderReprogSlots()" class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm" /></div>
+          <div><label class="text-xs font-bold text-stone-600 block mb-1">Nuevo Horario Libre</label><div id="reprogSlots" class="grid grid-cols-3 gap-2"></div></div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL LISTA DE ESPERA ==================== -->
+    <!-- MODAL LISTA DE ESPERA -->
     <div id="waitlistModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 fade-in">
-        <div class="flex justify-between items-center">
-          <h3 class="font-editorial text-2xl font-bold">Lista de Espera</h3>
-          <button onclick="closeModal('waitlistModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
+        <div class="flex justify-between items-center"><h3 class="font-editorial text-2xl font-bold">Lista de Espera</h3><button onclick="closeModal('waitlistModal')" class="p-1.5 rounded-full bg-stone-100 text-stone-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
         <p class="text-xs text-stone-500">Si se cancela un horario o abrimos nueva jornada, te escribimos por WhatsApp.</p>
         <div class="space-y-3">
           <input id="wlNombre" type="text" placeholder="Tu Nombre *" class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm" />
           <input id="wlWa" type="tel" placeholder="Tu WhatsApp *" class="w-full rounded-2xl border border-stone-200 px-4 py-2.5 text-sm" />
           <div class="grid grid-cols-2 gap-2">
             <input id="wlFecha" type="date" class="rounded-2xl border border-stone-200 px-3 py-2.5 text-sm" />
-            <select id="wlFranja" class="rounded-2xl border border-stone-200 px-3 py-2.5 text-sm bg-white">
-              <option>Cualquier horario</option><option>Mañana (09 a 13 hs)</option><option>Tarde (14 a 20 hs)</option>
-            </select>
+            <select id="wlFranja" class="rounded-2xl border border-stone-200 px-3 py-2.5 text-sm bg-white"><option>Cualquier horario</option><option>Mañana (09 a 13 hs)</option><option>Tarde (14 a 20 hs)</option></select>
           </div>
           <select id="wlServicio" class="w-full rounded-2xl border border-stone-200 px-3 py-2.5 text-sm bg-white"></select>
           <button onclick="submitWaitlist()" id="btnSubmitWl" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Anotarme ahora</button>
@@ -558,28 +576,26 @@
     // ========================================================================
     // CONFIGURACIÓN: PEGÁ AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
     // ========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyKgu6xrCpFnH3IDceimssQH94wbW1OphEKllaWgwTBHmH6OppEAPHM43E2UUwbaWdA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw4FRTt6sIAfCFig9Gn9sKhnw7_Vjc1YlthyqVZ2CRJu0FF2ud3M_80yxaSWX5anxv8/exec';
 
     let STATE = {
       config: {}, servicios: [], empleados: [], banners: [], turnosOcupados: [],
       aparatos: [], bloqueos: [], asesorReglas: [], productosTienda: [],
-      activeCategory: 'Todos',
-      selectedProduct: null,
-      reprogTarget: null,
-      myProfile: null,
-      booking: { servicio: null, empleadoId: '', empleadoNombre: 'Cualquier profesional', fecha: '', hora: '', comprobanteBase64: '' }
+      activeCategory: 'Todos', selectedProduct: null, reprogTarget: null, myProfile: null,
+      lastMpRetryTurnoId: '',
+      booking: { servicio: null, empleadoId: '', empleadoNombre: 'Cualquier profesional', fecha: '', hora: '', comprobanteBase64: '', payMode: 'manual' }
     };
 
     document.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       await loadPublicData();
       const savedWa = localStorage.getItem('panacea_client_wa');
-      if (savedWa) {
-        document.getElementById('lookupWa').value = savedWa;
-        document.getElementById('tmWa').value = savedWa;
-      }
+      if (savedWa) { document.getElementById('lookupWa').value = savedWa; document.getElementById('tmWa').value = savedWa; }
       const savedName = localStorage.getItem('panacea_client_name');
       if (savedName) document.getElementById('tmNombre').value = savedName;
+
+      // Detectar retorno automático desde Mercado Pago
+      await handleMercadoPagoReturn();
     });
 
     async function loadPublicData() {
@@ -587,7 +603,6 @@
         const res = await fetch(`${API_URL}?action=getPublicData`);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error);
-
         Object.assign(STATE, json.data);
         applyBranding();
         renderBanners();
@@ -609,18 +624,16 @@
       const primary = String(c.color_primario || '#d95f3c');
       document.documentElement.style.setProperty('--brand', primary);
       document.documentElement.style.setProperty('--brand-soft', primary + '14');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', primary);
 
       document.title = `${c.nombre_estudio || 'Panacea'} | Turnos Online`;
       document.getElementById('studioName').textContent = c.nombre_estudio || 'Panacea';
       document.getElementById('studioSub').textContent = c.subtitulo || 'Kinesiología & Estética Integral';
       if (c.logo_url) document.getElementById('studioLogoBox').innerHTML = `<img src="${c.logo_url}" class="w-full h-full object-cover" />`;
 
-      // Activar/Desactivar módulos parametrizables desde Admin
       const showAsesor = String(c.activar_asesor || 'SI').toUpperCase() === 'SI' && (STATE.asesorReglas || []).length > 0;
       document.getElementById('asesorCardTrigger').classList.toggle('hidden', !showAsesor);
-
-      const showTienda = String(c.activar_tienda || 'SI').toUpperCase() === 'SI';
-      document.getElementById('navTienda').classList.toggle('hidden', !showTienda);
+      document.getElementById('navTienda').classList.toggle('hidden', String(c.activar_tienda || 'SI').toUpperCase() !== 'SI');
 
       const waDuena = String(c.whatsapp_duena || '').replace(/[^\d]/g, '');
       document.getElementById('headerWaBtn').href = `https://wa.me/${waDuena}?text=${encodeURIComponent('¡Hola Panacea! Quería hacer una consulta sobre tratamientos y turnos 😊')}`;
@@ -634,13 +647,127 @@
       document.getElementById('infoAlias').textContent = `${c.alias_pago || '-'} (${c.titular_pago || ''})`;
     }
 
+    // ==================== RETORNO AUTOMÁTICO MERCADO PAGO ====================
+    async function handleMercadoPagoReturn() {
+      const qs = new URLSearchParams(window.location.search);
+      const mpStatus = qs.get('mp_status') || qs.get('status');
+      const paymentId = qs.get('payment_id') || qs.get('collection_id');
+      const turnoId = qs.get('turno_id') || (qs.get('external_reference') || '').split('|')[0];
+
+      if (!mpStatus && !paymentId && !turnoId) return;
+
+      // Limpiar barra de dirección
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      document.getElementById('loaderText').textContent = 'Verificando tu pago en Mercado Pago...';
+      document.getElementById('appLoader').classList.remove('hidden');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'verificarPagoMP',
+            data: { payment_id: (paymentId && paymentId !== 'null') ? paymentId : '', turno_id: turnoId || '' }
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+
+        const r = json.data;
+        const t = r.turno || {};
+        const status = r.status || mpStatus || 'pending';
+        STATE.lastMpRetryTurnoId = t.ID || turnoId || '';
+
+        switchTab('Reservar');
+        ['step1','step2','step3','step4'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('stepSuccess').classList.remove('hidden');
+        document.getElementById('stepBar').style.width = '100%';
+        document.getElementById('btnResetFlow').classList.remove('hidden');
+
+        const payBox = document.getElementById('successPaySummary');
+        const retryWrap = document.getElementById('successMpRetryWrap');
+        const iconWrap = document.getElementById('successIconWrap');
+        const waDuena = String(STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
+
+        if (status === 'approved') {
+          document.getElementById('stepLabel').textContent = '¡Pago Acreditado!';
+          iconWrap.className = 'w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center';
+          iconWrap.innerHTML = '<i data-lucide="badge-check" class="w-9 h-9"></i>';
+          document.getElementById('successTitle').textContent = '¡Turno Confirmado!';
+          document.getElementById('successDetail').textContent = `${t.ServicioNombre || 'Tratamiento'} • ${formatDateAR(t.Fecha)} a las ${t.Hora} hs con ${t.EmpleadoNombre || ''}.`;
+
+          const pagadoTotal = Number(t.MontoPagado) || Number(r.montoPagadoEstaVez) || 0;
+          const saldo = Number(t.SaldoPendiente) || 0;
+          payBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-left space-y-1';
+          payBox.innerHTML = `
+            <p class="font-extrabold text-emerald-800">✅ Pago aprobado por Mercado Pago ${t.MP_PaymentID ? '(#' + t.MP_PaymentID + ')' : ''}</p>
+            <p class="text-emerald-900">• <b>Estado del pago:</b> ${t.TipoPago || (saldo <= 0 ? 'Pago Completo' : 'Seña Pagada')}</p>
+            <p class="text-emerald-900">• <b>Total abonado:</b> $${pagadoTotal.toLocaleString('es-AR')}</p>
+            <p class="text-emerald-900">• <b>Saldo restante en consultorio:</b> <b>$${saldo.toLocaleString('es-AR')}</b></p>`;
+          payBox.classList.remove('hidden');
+          retryWrap.classList.add('hidden');
+
+          const msg = `¡Hola ${STATE.config.nombre_estudio}! ✅ Acabo de abonar por Mercado Pago (${t.TipoPago || 'MP'}):\n` +
+            `👤 *Paciente:* ${t.PacienteNombre}\n🌿 *Tratamiento:* ${t.ServicioNombre}\n📅 *Turno:* ${formatDateAR(t.Fecha)} ${t.Hora} hs\n` +
+            `💳 *Abonado:* $${pagadoTotal.toLocaleString('es-AR')} (Comprobante #${t.MP_PaymentID || paymentId || ''})\n` +
+            `💰 *Saldo pendiente:* $${saldo.toLocaleString('es-AR')}`;
+          document.getElementById('btnSendWaSuccess').href = `https://wa.me/${waDuena}?text=${encodeURIComponent(msg)}`;
+        } else if (status === 'pending' || status === 'in_process') {
+          document.getElementById('stepLabel').textContent = 'Pago en proceso';
+          iconWrap.className = 'w-16 h-16 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center';
+          iconWrap.innerHTML = '<i data-lucide="clock" class="w-8 h-8"></i>';
+          document.getElementById('successTitle').textContent = 'Pago Pendiente';
+          document.getElementById('successDetail').textContent = `Tu turno (${formatDateAR(t.Fecha)} ${t.Hora} hs) está reservado a la espera de que Mercado Pago acredite el pago.`;
+          payBox.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900';
+          payBox.innerHTML = '⏳ Cuando se acredite, se confirmará automáticamente y lo vas a ver actualizado en <b>Mi Espacio</b>.';
+          payBox.classList.remove('hidden');
+          retryWrap.classList.remove('hidden');
+          document.getElementById('btnSendWaSuccess').href = `https://wa.me/${waDuena}?text=${encodeURIComponent(`Hola! Mi pago de Mercado Pago para el turno ${t.ID || turnoId} figura pendiente.`)}`;
+        } else {
+          document.getElementById('stepLabel').textContent = 'Pago no completado';
+          iconWrap.className = 'w-16 h-16 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center';
+          iconWrap.innerHTML = '<i data-lucide="x-circle" class="w-8 h-8"></i>';
+          document.getElementById('successTitle').textContent = 'Pago no completado';
+          document.getElementById('successDetail').textContent = `Tu solicitud (${formatDateAR(t.Fecha)} ${t.Hora} hs) quedó pendiente de seña. Podés reintentar el pago ahora o abonar por transferencia.`;
+          payBox.className = 'bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-800';
+          payBox.innerHTML = '❌ Mercado Pago rechazó o canceló el intento de pago. No se realizó ningún cobro.';
+          payBox.classList.remove('hidden');
+          retryWrap.classList.remove('hidden');
+          document.getElementById('btnSendWaSuccess').href = `https://wa.me/${waDuena}?text=${encodeURIComponent(`Hola! Tuve un inconveniente con Mercado Pago para mi turno ${t.ID || turnoId}. ¿Puedo abonar por transferencia?`)}`;
+        }
+
+        // Mostrar cuidados del servicio si existe
+        const srv = (STATE.servicios || []).find(s => s.ID === t.ServicioID);
+        if (srv && (srv.CuidadosPre || srv.CuidadosPost)) {
+          document.getElementById('successCareBox').classList.remove('hidden');
+          document.getElementById('sucPreWrap').classList.toggle('hidden', !srv.CuidadosPre);
+          document.getElementById('sucPreTxt').textContent = srv.CuidadosPre || '';
+          document.getElementById('sucPostWrap').classList.toggle('hidden', !srv.CuidadosPost);
+          document.getElementById('sucPostTxt').textContent = srv.CuidadosPost || '';
+        }
+        lucide.createIcons();
+      } catch (e) {
+        showToast(e.message || 'No pudimos verificar el pago. Consultá en Mi Espacio.');
+      } finally {
+        document.getElementById('appLoader').classList.add('hidden');
+        document.getElementById('loaderText').textContent = 'Panacea...';
+      }
+    }
+
+    async function retryLastMpPayment() {
+      const tid = STATE.lastMpRetryTurnoId;
+      const wa = localStorage.getItem('panacea_client_wa') || '';
+      if (!tid || !wa) { switchTab('MiEspacio'); return; }
+      await payTurnoFromProfile(tid, 'Seña');
+    }
+
     // ==================== BANNERS / SPOTS ====================
     function renderBanners() {
       const wrap = document.getElementById('bannersWrapper');
       const box = document.getElementById('bannersCarousel');
       if (!STATE.banners.length) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
-
       box.innerHTML = STATE.banners.map(b => {
         const bgStyle = b.ImagenURL
           ? `background: linear-gradient(90deg, rgba(24,18,16,0.88) 0%, rgba(24,18,16,0.42) 100%), url('${b.ImagenURL}') center/cover;`
@@ -655,20 +782,12 @@
               <h3 class="font-editorial text-2xl font-bold leading-tight">${b.Titulo}</h3>
               <p class="text-xs text-white/85 mt-1 line-clamp-2">${b.Subtitulo || ''}</p>
             </div>
-            <div class="mt-3">
-              <button onclick="selectPromoBanner('${b.ServicioID || ''}')" class="px-4 py-1.5 rounded-xl bg-white text-stone-900 text-xs font-bold shadow hover:bg-stone-100 transition">
-                ${b.BotonTexto || 'Reservar Ahora'} →
-              </button>
-            </div>
+            <div class="mt-3"><button onclick="selectPromoBanner('${b.ServicioID || ''}')" class="px-4 py-1.5 rounded-xl bg-white text-stone-900 text-xs font-bold shadow hover:bg-stone-100 transition">${b.BotonTexto || 'Reservar Ahora'} →</button></div>
           </div>`;
       }).join('');
     }
-
-    function selectPromoBanner(servicioId) {
-      if (servicioId) {
-        const srv = STATE.servicios.find(s => s.ID === servicioId);
-        if (srv) { pickService(srv.ID); return; }
-      }
+    function selectPromoBanner(sid) {
+      if (sid) { const srv = STATE.servicios.find(s => s.ID === sid); if (srv) { pickService(srv.ID); return; } }
       document.getElementById('servicesList').scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -678,31 +797,19 @@
       document.getElementById('asesorContent').innerHTML = `
         <p class="text-xs text-stone-500">Paso 1 de 2 — ¿Qué zona o aspecto querés mejorar hoy?</p>
         <div class="grid grid-cols-2 gap-2.5">
-          ${areas.map(a => `
-            <button onclick="asesorStep2('${a.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border border-stone-200 bg-stone-50 hover:border-[var(--brand)] hover:bg-brand-soft text-left transition">
-              <p class="font-bold text-sm text-stone-900">${a}</p>
-              <p class="text-[11px] text-stone-500 mt-0.5">Ver opciones →</p>
-            </button>`).join('')}
+          ${areas.map(a => `<button onclick="asesorStep2('${a.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border border-stone-200 bg-stone-50 hover:border-[var(--brand)] hover:bg-brand-soft text-left transition"><p class="font-bold text-sm text-stone-900">${a}</p><p class="text-[11px] text-stone-500 mt-0.5">Ver opciones →</p></button>`).join('')}
         </div>`;
       document.getElementById('asesorModal').classList.remove('hidden');
       lucide.createIcons();
     }
-
     function asesorStep2(area) {
       const opts = (STATE.asesorReglas || []).filter(r => r.Area === area);
       document.getElementById('asesorContent').innerHTML = `
         <button onclick="openAsesorModal()" class="text-xs font-bold text-stone-400 hover:text-brand">← Cambiar área (${area})</button>
         <p class="text-xs text-stone-500">Paso 2 de 2 — Elegí tu objetivo principal:</p>
-        <div class="space-y-2.5">
-          ${opts.map(r => `
-            <button onclick="asesorResult('${r.ID}')" class="w-full p-3.5 rounded-2xl border border-stone-200 bg-white hover:border-[var(--brand)] text-left transition flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-stone-800">${r.Objetivo}</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-brand shrink-0"></i>
-            </button>`).join('')}
-        </div>`;
+        <div class="space-y-2.5">${opts.map(r => `<button onclick="asesorResult('${r.ID}')" class="w-full p-3.5 rounded-2xl border border-stone-200 bg-white hover:border-[var(--brand)] text-left transition flex items-center justify-between gap-2"><span class="text-xs font-bold text-stone-800">${r.Objetivo}</span><i data-lucide="chevron-right" class="w-4 h-4 text-brand shrink-0"></i></button>`).join('')}</div>`;
       lucide.createIcons();
     }
-
     function asesorResult(reglaId) {
       const r = STATE.asesorReglas.find(x => x.ID === reglaId);
       const srv = STATE.servicios.find(s => s.ID === r.ServicioID);
@@ -711,10 +818,7 @@
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand">✨ Tratamiento Ideal para vos</span>
           <h4 class="font-editorial text-2xl font-bold text-stone-900 leading-tight">${srv ? srv.Nombre : r.ServicioNombre}</h4>
           <p class="text-xs text-stone-700 leading-relaxed">${r.Recomendacion}</p>
-          ${srv ? `<div class="pt-2 flex items-center justify-between text-xs border-t border-orange-200/70">
-            <span class="text-stone-600">${srv.DuracionMin} min • Seña $${Number(srv.Sena).toLocaleString('es-AR')}</span>
-            <span class="font-extrabold text-brand text-base">$${Number(srv.Precio).toLocaleString('es-AR')}</span>
-          </div>` : ''}
+          ${srv ? `<div class="pt-2 flex items-center justify-between text-xs border-t border-orange-200/70"><span class="text-stone-600">${srv.DuracionMin} min • Seña $${Number(srv.Sena).toLocaleString('es-AR')}</span><span class="font-extrabold text-brand text-base">$${Number(srv.Precio).toLocaleString('es-AR')}</span></div>` : ''}
         </div>
         ${srv && srv.CuidadosPre ? `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900"><strong>📋 Pre-sesión:</strong> ${srv.CuidadosPre}</div>` : ''}
         <button onclick="closeModal('asesorModal'); ${srv ? `pickService('${srv.ID}')` : ''}" class="w-full bg-brand text-white font-bold py-3.5 rounded-2xl shadow">Agendar este tratamiento →</button>
@@ -724,17 +828,13 @@
     // ==================== PASO 1: TRATAMIENTOS ====================
     function renderCategories() {
       const cats = ['Todos', ...new Set(STATE.servicios.map(s => s.Categoria || 'General'))];
-      document.getElementById('categoryFilters').innerHTML = cats.map(cat => `
-        <button onclick="filterCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${STATE.activeCategory === cat ? 'bg-brand text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200'}">${cat}</button>
-      `).join('');
+      document.getElementById('categoryFilters').innerHTML = cats.map(cat => `<button onclick="filterCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${STATE.activeCategory === cat ? 'bg-brand text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200'}">${cat}</button>`).join('');
     }
     function filterCategory(cat) { STATE.activeCategory = cat; renderCategories(); renderServices(); }
-
     function renderServices() {
       const q = (document.getElementById('serviceSearch').value || '').toLowerCase();
       let list = STATE.activeCategory === 'Todos' ? STATE.servicios : STATE.servicios.filter(s => (s.Categoria || 'General') === STATE.activeCategory);
       if (q) list = list.filter(s => (s.Nombre + ' ' + s.Descripcion + ' ' + s.Categoria + ' ' + s.Aparato).toLowerCase().includes(q));
-
       document.getElementById('servicesList').innerHTML = list.length ? list.map(s => `
         <div onclick="pickService('${s.ID}')" class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 hover:border-[var(--brand)] transition cursor-pointer active:scale-[0.99]">
           <div class="flex justify-between items-start gap-3">
@@ -765,36 +865,22 @@
       document.getElementById('selectedServiceBadge').innerHTML = `
         <div><span class="font-bold text-stone-900 block">${s.Nombre}</span><span class="text-stone-500 text-[11px]">${s.Categoria} • ${s.DuracionMin} min ${s.Aparato ? '• ' + s.Aparato : ''}</span></div>
         <span class="font-extrabold text-brand text-sm">$${Number(s.Precio).toLocaleString('es-AR')}</span>`;
-
       const preBox = document.getElementById('preCareBox');
-      if (s.CuidadosPre) {
-        preBox.classList.remove('hidden');
-        document.getElementById('preCareText').textContent = s.CuidadosPre;
-      } else { preBox.classList.add('hidden'); }
-
+      if (s.CuidadosPre) { preBox.classList.remove('hidden'); document.getElementById('preCareText').textContent = s.CuidadosPre; }
+      else { preBox.classList.add('hidden'); }
       document.getElementById('aparatoStatusHint').textContent = s.Aparato ? `Equipo: ${s.Aparato}` : '';
-      renderStaff();
-      renderSlots();
-      goStep(2);
+      renderStaff(); renderSlots(); goStep(2);
     }
 
-    // ==================== PASO 2: STAFF, FECHA, BLOQUEOS Y APARATOS ====================
+    // ==================== PASO 2: STAFF, FECHA, BLOQUEOS, APARATOS ====================
     function renderStaff() {
       const items = [{ ID: '', Nombre: 'Cualquiera', Especialidad: 'Más disponibilidad' }, ...STATE.empleados];
       document.getElementById('staffList').innerHTML = items.map(e => {
         const active = STATE.booking.empleadoId === e.ID;
-        return `
-          <button onclick="pickStaff('${e.ID}', '${e.Nombre}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition ${active ? 'border-[var(--brand)] bg-brand-soft' : 'border-stone-200 bg-white'}">
-            <p class="text-xs font-bold ${active ? 'text-brand' : 'text-stone-800'}">${e.Nombre}</p>
-            <p class="text-[10px] text-stone-500">${e.Especialidad || ''}</p>
-          </button>`;
+        return `<button onclick="pickStaff('${e.ID}', '${e.Nombre}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition ${active ? 'border-[var(--brand)] bg-brand-soft' : 'border-stone-200 bg-white'}"><p class="text-xs font-bold ${active ? 'text-brand' : 'text-stone-800'}">${e.Nombre}</p><p class="text-[10px] text-stone-500">${e.Especialidad || ''}</p></button>`;
       }).join('');
     }
-    function pickStaff(id, nombre) {
-      STATE.booking.empleadoId = id;
-      STATE.booking.empleadoNombre = id ? nombre : 'Cualquier profesional';
-      renderStaff(); renderSlots();
-    }
+    function pickStaff(id, nombre) { STATE.booking.empleadoId = id; STATE.booking.empleadoNombre = id ? nombre : 'Cualquier profesional'; renderStaff(); renderSlots(); }
 
     function initDates() {
       const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -813,16 +899,10 @@
       window._datePillsData = pills;
       renderDatePills();
     }
-
     function renderDatePills() {
       document.getElementById('datePills').innerHTML = window._datePillsData.map(p => {
         const active = STATE.booking.fecha === p.iso;
-        return `
-          <button onclick="selectDate('${p.iso}')" class="shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center transition ${active ? 'bg-brand text-white border-[var(--brand)] shadow-sm' : 'bg-white text-stone-700 border-stone-200'}">
-            <span class="text-[10px] uppercase font-medium opacity-80">${p.dayName}</span>
-            <span class="text-base font-extrabold leading-tight">${p.dayNum}</span>
-            <span class="text-[10px] opacity-75">${p.month}</span>
-          </button>`;
+        return `<button onclick="selectDate('${p.iso}')" class="shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center transition ${active ? 'bg-brand text-white border-[var(--brand)] shadow-sm' : 'bg-white text-stone-700 border-stone-200'}"><span class="text-[10px] uppercase font-medium opacity-80">${p.dayName}</span><span class="text-base font-extrabold leading-tight">${p.dayNum}</span><span class="text-[10px] opacity-75">${p.month}</span></button>`;
       }).join('');
     }
     function selectDate(iso) { if (!iso) return; STATE.booking.fecha = iso; document.getElementById('customDateInput').value = iso; renderDatePills(); renderSlots(); }
@@ -836,91 +916,120 @@
         return hora >= (b.HoraInicio || '00:00') && hora < (b.HoraFin || '23:59');
       });
     }
-
     function isAparatoBusy(fecha, hora, aparatoNombre) {
       if (!aparatoNombre) return false;
       const apa = (STATE.aparatos || []).find(a => String(a.Nombre).toLowerCase() === String(aparatoNombre).toLowerCase());
       if (!apa) return false;
       const units = Math.max(1, Number(apa.Unidades) || 1);
-      const used = (STATE.turnosOcupados || []).filter(t => t.Fecha === fecha && t.Hora === hora && String(t.Aparato || '').toLowerCase() === String(aparatoNombre).toLowerCase()).length;
-      return used >= units;
+      return (STATE.turnosOcupados || []).filter(t => t.Fecha === fecha && t.Hora === hora && String(t.Aparato || '').toLowerCase() === String(aparatoNombre).toLowerCase()).length >= units;
     }
-
     function getTimeSlotsList() {
-      const start = Number(STATE.config.hora_inicio) || 9;
-      const end = Number(STATE.config.hora_fin) || 20;
-      const step = Number(STATE.config.intervalo_min) || 60;
+      const start = Number(STATE.config.hora_inicio) || 9, end = Number(STATE.config.hora_fin) || 20, step = Number(STATE.config.intervalo_min) || 60;
       const slots = [];
-      for (let m = start * 60; m < end * 60; m += step) {
-        slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
-      }
+      for (let m = start * 60; m < end * 60; m += step) slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
       return slots;
     }
-
     function renderSlots() {
-      const slots = getTimeSlotsList();
-      const fecha = STATE.booking.fecha;
-      const empId = STATE.booking.empleadoId;
+      const slots = getTimeSlotsList(), fecha = STATE.booking.fecha, empId = STATE.booking.empleadoId;
       const aparato = STATE.booking.servicio ? STATE.booking.servicio.Aparato : '';
-      const now = new Date();
-      const todayISO = toLocalISO(now);
-      const currentMin = now.getHours() * 60 + now.getMinutes();
+      const now = new Date(), todayISO = toLocalISO(now), currentMin = now.getHours() * 60 + now.getMinutes();
 
-      // Chequear si todo el día está bloqueado a nivel centro
       const fullBlock = (STATE.bloqueos || []).find(b => fecha >= b.FechaInicio && fecha <= b.FechaFin && (b.EmpleadoID === 'TODOS' || !b.EmpleadoID) && !b.HoraInicio && !b.HoraFin);
       const blkEl = document.getElementById('blockedDayMsg');
-      if (fullBlock) {
-        blkEl.textContent = `Día no disponible: ${fullBlock.Motivo || 'Cerrado / Feriado'}`;
-        blkEl.classList.remove('hidden');
-        document.getElementById('slotsGrid').innerHTML = '';
-        return;
-      } else { blkEl.classList.add('hidden'); }
+      if (fullBlock) { blkEl.textContent = `Día no disponible: ${fullBlock.Motivo || 'Cerrado / Feriado'}`; blkEl.classList.remove('hidden'); document.getElementById('slotsGrid').innerHTML = ''; return; }
+      blkEl.classList.add('hidden');
 
       document.getElementById('slotsGrid').innerHTML = slots.map(h => {
         const [hh, mm] = h.split(':').map(Number);
         const isPast = fecha === todayISO && (hh * 60 + mm) <= currentMin + 30;
         const eqBusy = isAparatoBusy(fecha, h, aparato);
-
-        let profBusy = false;
-        if (empId) {
-          profBusy = isSlotBlocked(fecha, h, empId) || STATE.turnosOcupados.some(t => t.Fecha === fecha && t.Hora === h && t.EmpleadoID === empId);
-        } else {
-          const availEmps = STATE.empleados.filter(e =>
-            !isSlotBlocked(fecha, h, e.ID) && !STATE.turnosOcupados.some(t => t.Fecha === fecha && t.Hora === h && t.EmpleadoID === e.ID)
-          );
-          profBusy = availEmps.length === 0;
-        }
-
-        if (isPast || eqBusy || profBusy) {
-          return `<button disabled class="py-2.5 rounded-xl text-xs font-medium bg-stone-100 text-stone-300 line-through cursor-not-allowed">${h}</button>`;
-        }
+        let profBusy = empId
+          ? (isSlotBlocked(fecha, h, empId) || STATE.turnosOcupados.some(t => t.Fecha === fecha && t.Hora === h && t.EmpleadoID === empId))
+          : STATE.empleados.filter(e => !isSlotBlocked(fecha, h, e.ID) && !STATE.turnosOcupados.some(t => t.Fecha === fecha && t.Hora === h && t.EmpleadoID === e.ID)).length === 0;
+        if (isPast || eqBusy || profBusy) return `<button disabled class="py-2.5 rounded-xl text-xs font-medium bg-stone-100 text-stone-300 line-through cursor-not-allowed">${h}</button>`;
         return `<button onclick="pickSlot('${h}')" class="py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-white text-stone-800 hover:bg-brand hover:text-white hover:border-[var(--brand)] transition">${h} hs</button>`;
       }).join('');
     }
-
     function pickSlot(hora) { STATE.booking.hora = hora; goStep(3); }
 
-    // ==================== PASO 3 Y 4 ====================
+    // ==================== PASO 3 Y PASO 4 (MERCADO PAGO + MANUAL) ====================
     function validateStep3() {
       const nombre = document.getElementById('inpNombre').value.trim();
       const wa = document.getElementById('inpWa').value.trim();
       if (!nombre || wa.replace(/[^\d]/g, '').length < 8) { showToast('Ingresá tu nombre y número de WhatsApp válido.'); return; }
+
       const s = STATE.booking.servicio;
+      const precio = Number(s.Precio) || 0;
+      const sena = Number(s.Sena) || 0;
+      const saldoPostSena = Math.max(0, precio - sena);
       const zona = document.getElementById('inpZona').value.trim() || 'A definir en consultorio';
       const mod = document.getElementById('inpModalidad').value;
 
       document.getElementById('sumServicio').textContent = s.Nombre;
       document.getElementById('sumZonaMod').textContent = `${mod} • Zona: ${zona}`;
-      document.getElementById('sumPrecio').textContent = '$' + Number(s.Precio).toLocaleString('es-AR');
-      document.getElementById('sumSena').textContent = '$' + Number(s.Sena).toLocaleString('es-AR');
+      document.getElementById('sumPrecio').textContent = '$' + precio.toLocaleString('es-AR');
+      document.getElementById('sumSena').textContent = 'Seña $' + sena.toLocaleString('es-AR');
       document.getElementById('sumFechaHora').textContent = `${formatDateAR(STATE.booking.fecha)} - ${STATE.booking.hora} hs`;
       document.getElementById('sumProf').textContent = STATE.booking.empleadoNombre;
+
+      const mpOk = String(STATE.config.mp_habilitado) === 'SI' && precio > 0;
+      const allowTotal = String(STATE.config.mp_permitir_pago_total || 'SI').toUpperCase() === 'SI';
+
+      document.getElementById('optMpSena').classList.toggle('hidden', !(mpOk && sena > 0 && sena < precio));
+      document.getElementById('optMpTotal').classList.toggle('hidden', !(mpOk && allowTotal));
+
+      document.getElementById('mpSenaMonto').textContent = '$' + sena.toLocaleString('es-AR');
+      document.getElementById('mpSenaSaldoHint').textContent = `Saldo restante en consultorio: $${saldoPostSena.toLocaleString('es-AR')}`;
+      document.getElementById('mpTotalMonto').textContent = '$' + precio.toLocaleString('es-AR');
+
+      // Selección por defecto: si Mercado Pago está activo y es Particular, priorizar MP Seña
+      if (mpOk && mod === 'Particular') {
+        selectPaymentMode((sena > 0 && sena < precio) ? 'mp_sena' : 'mp_total');
+      } else {
+        selectPaymentMode('manual');
+      }
       goStep(4);
     }
 
+    function selectPaymentMode(mode) {
+      STATE.booking.payMode = mode;
+      const s = STATE.booking.servicio || {};
+      const precio = Number(s.Precio) || 0;
+      const sena = Number(s.Sena) || 0;
+
+      const map = { mp_sena: 'optMpSena', mp_total: 'optMpTotal', manual: 'optManual' };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        const active = k === mode;
+        el.classList.toggle('border-[var(--brand)]', active && k === 'manual');
+        el.classList.toggle('border-sky-500', active && k === 'mp_sena');
+        el.classList.toggle('border-emerald-600', active && k === 'mp_total');
+        el.classList.toggle('bg-sky-50/40', active && k === 'mp_sena');
+        el.classList.toggle('bg-emerald-50/40', active && k === 'mp_total');
+        el.classList.toggle('bg-brand-soft/40', active && k === 'manual');
+        el.classList.toggle('border-stone-200', !active);
+      });
+
+      document.getElementById('manualTransferBox').classList.toggle('hidden', mode !== 'manual');
+      document.getElementById('mpInfoBox').classList.toggle('hidden', mode === 'manual');
+
+      const btn = document.getElementById('btnSubmitBooking');
+      if (mode === 'mp_sena') {
+        btn.className = 'w-full mp-btn text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2';
+        btn.innerHTML = `<i data-lucide="credit-card" class="w-5 h-5"></i> Pagar Seña ($${sena.toLocaleString('es-AR')}) con Mercado Pago`;
+      } else if (mode === 'mp_total') {
+        btn.className = 'w-full mp-btn text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2';
+        btn.innerHTML = `<i data-lucide="badge-check" class="w-5 h-5"></i> Pagar Total ($${precio.toLocaleString('es-AR')}) con Mercado Pago`;
+      } else {
+        btn.className = 'w-full bg-brand text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2';
+        btn.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i> Confirmar Solicitud`;
+      }
+      lucide.createIcons();
+    }
+
     function handleReceiptUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       compressImage(file, 900, 0.72, (base64) => {
         STATE.booking.comprobanteBase64 = base64;
         document.getElementById('receiptPreview').src = base64;
@@ -932,18 +1041,23 @@
 
     async function submitBooking() {
       const btn = document.getElementById('btnSubmitBooking');
-      btn.disabled = true; btn.innerHTML = 'Registrando turno...';
+      const isMP = STATE.booking.payMode === 'mp_sena' || STATE.booking.payMode === 'mp_total';
+      const tipoPagoMP = STATE.booking.payMode === 'mp_total' ? 'Total' : 'Seña';
+
+      btn.disabled = true;
+      btn.innerHTML = isMP ? 'Conectando con Mercado Pago...' : 'Registrando turno...';
+
       const s = STATE.booking.servicio;
       const nombre = document.getElementById('inpNombre').value.trim();
       const wa = document.getElementById('inpWa').value.trim();
       const zona = document.getElementById('inpZona').value.trim() || 'General';
       const modalidad = document.getElementById('inpModalidad').value;
       const notas = document.getElementById('inpNotas').value.trim();
+      const returnUrl = window.location.origin + window.location.pathname;
 
       try {
         const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'crearTurno',
             data: {
@@ -955,9 +1069,12 @@
               CodigoReferidoUsado: document.getElementById('inpRefCode').value.trim().toUpperCase(),
               ServicioID: s.ID, ServicioNombre: s.Nombre, Aparato: s.Aparato || '',
               ZonaTratar: zona, Modalidad: modalidad, Precio: s.Precio, SenaMonto: s.Sena,
-              ComprobanteBase64: STATE.booking.comprobanteBase64,
+              ComprobanteBase64: isMP ? '' : STATE.booking.comprobanteBase64,
               EmpleadoID: STATE.booking.empleadoId, EmpleadoNombre: STATE.booking.empleadoNombre,
-              Notas: notas
+              Notas: notas,
+              PagarConMP: isMP,
+              TipoPagoMP: tipoPagoMP,
+              ReturnUrl: returnUrl
             }
           })
         });
@@ -968,6 +1085,16 @@
         localStorage.setItem('panacea_client_name', nombre);
         document.getElementById('lookupWa').value = wa;
 
+        // Si eligió Mercado Pago -> redirigir directo al Checkout Pro
+        if (isMP && json.data.mp) {
+          const mp = json.data.mp;
+          const checkoutLink = mp.modoTest ? (mp.sandboxUrl || mp.checkoutUrl) : mp.checkoutUrl;
+          showToast('Abriendo Mercado Pago...');
+          window.location.href = checkoutLink;
+          return;
+        }
+
+        // Flujo manual / transferencia
         const waDuena = String(STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
         const msg = `¡Hola ${STATE.config.nombre_estudio}! ✨ Acabo de solicitar un turno:\n\n` +
           `👤 *Paciente:* ${nombre}\n🌿 *Tratamiento:* ${s.Nombre}\n📍 *Zona / Modalidad:* ${zona} (${modalidad})\n` +
@@ -975,10 +1102,12 @@
           `💳 *Seña:* $${Number(s.Sena).toLocaleString('es-AR')} ${STATE.booking.comprobanteBase64 ? '(Comprobante ya subido ✅)' : '(Te envío comprobante por acá)'}\n` +
           (notas ? `📝 *Nota:* ${notas}` : '');
 
+        document.getElementById('successTitle').textContent = '¡Turno Registrado!';
         document.getElementById('btnSendWaSuccess').href = `https://wa.me/${waDuena}?text=${encodeURIComponent(msg)}`;
         document.getElementById('successDetail').textContent = `${s.Nombre} • ${formatDateAR(STATE.booking.fecha)} a las ${STATE.booking.hora} hs con ${json.data.EmpleadoNombre}.`;
+        document.getElementById('successPaySummary').classList.add('hidden');
+        document.getElementById('successMpRetryWrap').classList.add('hidden');
 
-        // Cuidados Pre/Post en pantalla de éxito
         const careBox = document.getElementById('successCareBox');
         if (json.data.CuidadosPre || json.data.CuidadosPost) {
           careBox.classList.remove('hidden');
@@ -994,22 +1123,21 @@
         }
 
         STATE.turnosOcupados.push({ Fecha: STATE.booking.fecha, Hora: STATE.booking.hora, EmpleadoID: STATE.booking.empleadoId, Aparato: s.Aparato || '' });
-
         ['step1','step2','step3','step4'].forEach(id => document.getElementById(id).classList.add('hidden'));
         document.getElementById('stepSuccess').classList.remove('hidden');
         document.getElementById('stepLabel').textContent = '¡Solicitud enviada!';
         document.getElementById('stepBar').style.width = '100%';
       } catch (err) {
-        showToast(err.message || 'No se pudo agendar.');
+        showToast(err.message || 'No se pudo procesar.');
+        selectPaymentMode(STATE.booking.payMode);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> Confirmar Solicitud';
         lucide.createIcons();
       }
     }
 
     function goStep(n) {
-      const titles = ['', 'Paso 1 de 4 • Elegí tu tratamiento', 'Paso 2 de 4 • Día y horario', 'Paso 3 de 4 • Tus datos', 'Paso 4 de 4 • Confirmar seña'];
+      const titles = ['', 'Paso 1 de 4 • Elegí tu tratamiento', 'Paso 2 de 4 • Día y horario', 'Paso 3 de 4 • Tus datos', 'Paso 4 de 4 • Forma de pago'];
       ['step1','step2','step3','step4','stepSuccess'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('step' + n).classList.remove('hidden');
       document.getElementById('stepLabel').textContent = titles[n];
@@ -1045,90 +1173,54 @@
         </div>`).join('') : '<p class="text-center text-xs text-stone-400 py-8">Pronto sumaremos nuevos productos skincare.</p>';
       lucide.createIcons();
     }
-
     function openTiendaModal(prodId) {
-      const p = STATE.productosTienda.find(x => x.ID === prodId);
-      if (!p) return;
+      const p = STATE.productosTienda.find(x => x.ID === prodId); if (!p) return;
       STATE.selectedProduct = p;
       document.getElementById('tmProdInfo').innerHTML = `<strong>${p.Nombre}</strong> — $${Number(p.PrecioVenta).toLocaleString('es-AR')} (Stock disp: ${p.Stock})`;
-      document.getElementById('tmCant').max = p.Stock;
-      document.getElementById('tmCant').value = 1;
-      document.getElementById('tiendaModal').classList.remove('hidden');
-      lucide.createIcons();
+      document.getElementById('tmCant').max = p.Stock; document.getElementById('tmCant').value = 1;
+      document.getElementById('tiendaModal').classList.remove('hidden'); lucide.createIcons();
     }
-
     async function submitPedidoTienda() {
-      const p = STATE.selectedProduct;
-      const nom = document.getElementById('tmNombre').value.trim();
-      const wa = document.getElementById('tmWa').value.trim();
-      const cant = Number(document.getElementById('tmCant').value) || 1;
-      const notas = document.getElementById('tmNotas').value.trim();
+      const p = STATE.selectedProduct, nom = document.getElementById('tmNombre').value.trim(), wa = document.getElementById('tmWa').value.trim();
+      const cant = Number(document.getElementById('tmCant').value) || 1, notas = document.getElementById('tmNotas').value.trim();
       if (!nom || wa.replace(/[^\d]/g, '').length < 8) { showToast('Completá tu nombre y WhatsApp.'); return; }
-
-      const btn = document.getElementById('btnSubmitTienda');
-      btn.disabled = true; btn.textContent = 'Reservando...';
+      const btn = document.getElementById('btnSubmitTienda'); btn.disabled = true; btn.textContent = 'Reservando...';
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'crearPedidoTienda', data: { ProductoID: p.ID, PacienteNombre: nom, PacienteWhatsApp: wa, Cantidad: cant, Notas: notas } })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-
-        localStorage.setItem('panacea_client_wa', wa);
-        localStorage.setItem('panacea_client_name', nom);
-        closeModal('tiendaModal');
-        showToast('¡Producto separado! Te abrimos WhatsApp para confirmar.');
-
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'crearPedidoTienda', data: { ProductoID: p.ID, PacienteNombre: nom, PacienteWhatsApp: wa, Cantidad: cant, Notas: notas } }) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        localStorage.setItem('panacea_client_wa', wa); localStorage.setItem('panacea_client_name', nom);
+        closeModal('tiendaModal'); showToast('¡Producto separado!');
         const waDuena = String(STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
-        const msg = `¡Hola ${STATE.config.nombre_estudio}! 🛍️ Acabo de reservar desde la Tienda Skincare:\n• Producto: ${p.Nombre} (x${cant})\n• Total: $${Number(json.data.Total).toLocaleString('es-AR')}\n• Paciente: ${nom}\n• Nota: ${notas}`;
-        window.open(`https://wa.me/${waDuena}?text=${encodeURIComponent(msg)}`, '_blank');
-      } catch (e) { showToast(e.message); }
-      finally { btn.disabled = false; btn.textContent = 'Reservar y Avisar por WA'; }
+        window.open(`https://wa.me/${waDuena}?text=${encodeURIComponent(`¡Hola ${STATE.config.nombre_estudio}! 🛍️ Reservé ${p.Nombre} (x${cant}) - $${Number(json.data.Total).toLocaleString('es-AR')}. Paciente: ${nom}. ${notas}`)}`, '_blank');
+      } catch (e) { showToast(e.message); } finally { btn.disabled = false; btn.textContent = 'Reservar y Avisar por WA'; }
     }
 
-    // ==================== MI ESPACIO + REFERIDAS + MEDIDAS + REPROGRAMAR ====================
+    // ==================== MI ESPACIO (CON ESTADO DE PAGOS MP Y PAGO DE SALDO) ====================
     async function searchClientProfile() {
       const wa = document.getElementById('lookupWa').value.replace(/[^\d]/g, '');
       if (wa.length < 7) { showToast('Ingresá un WhatsApp válido.'); return; }
       localStorage.setItem('panacea_client_wa', wa);
       showToast('Consultando tu historial...');
-
       try {
         const res = await fetch(`${API_URL}?action=getClientProfile&whatsapp=${wa}`);
         const json = await res.json();
-        if (!json.ok || !json.data.encontrada) {
-          showToast('Todavía no encontramos turnos registrados con ese número.');
-          document.getElementById('profileResult').classList.add('hidden');
-          return;
-        }
+        if (!json.ok || !json.data.encontrada) { showToast('No encontramos turnos con ese número.'); document.getElementById('profileResult').classList.add('hidden'); return; }
         STATE.myProfile = json.data;
         const { paciente, turnos, giftcards, medidas, pedidosTienda } = json.data;
-        const reqPts = Number(STATE.config.puntos_para_premio) || 5;
-        const pts = Number(paciente.Puntos) || 0;
+        const reqPts = Number(STATE.config.puntos_para_premio) || 5, pts = Number(paciente.Puntos) || 0;
 
         document.getElementById('profName').textContent = paciente.Nombre;
         document.getElementById('profPointsBadge').textContent = `${pts} / ${reqPts} pts`;
-        document.getElementById('profRewardText').textContent = pts >= reqPts
-          ? `🎉 ¡Premio desbloqueado! Tenés ${STATE.config.texto_premio}.`
-          : `Te faltan ${reqPts - pts} sesiones para ganar: ${STATE.config.texto_premio}`;
-
-        let dotsHtml = '';
-        for (let i = 1; i <= reqPts; i++) {
-          dotsHtml += `<div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i <= pts ? 'bg-white text-brand shadow' : 'bg-white/20 text-white/60'}">${i <= pts ? '★' : i}</div>`;
-        }
+        document.getElementById('profRewardText').textContent = pts >= reqPts ? `🎉 ¡Premio desbloqueado! Tenés ${STATE.config.texto_premio}.` : `Te faltan ${reqPts - pts} sesiones para ganar: ${STATE.config.texto_premio}`;
+        let dotsHtml = ''; for (let i = 1; i <= reqPts; i++) dotsHtml += `<div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i <= pts ? 'bg-white text-brand shadow' : 'bg-white/20 text-white/60'}">${i <= pts ? '★' : i}</div>`;
         document.getElementById('pointsDots').innerHTML = dotsHtml;
 
-        // Referidas
         const refCode = paciente.CodigoReferido || 'PANA-VIP';
         document.getElementById('profRefCode').textContent = refCode;
         document.getElementById('profRefDesc').textContent = STATE.config.texto_referida || 'Compartí tu código con amigas y sumá puntos VIP extra.';
-        const shareTxt = `¡Hola! 💖 Te recomiendo *${STATE.config.nombre_estudio}* (Kinesiología y Estética). Usá mi código *${refCode}* al reservar tu turno online: ${window.location.href}`;
-        document.getElementById('btnShareRefWa').href = `https://wa.me/?text=${encodeURIComponent(shareTxt)}`;
+        document.getElementById('btnShareRefWa').href = `https://wa.me/?text=${encodeURIComponent(`¡Hola! 💖 Te recomiendo *${STATE.config.nombre_estudio}*. Usá mi código *${refCode}* al reservar tu turno online: ${window.location.origin + window.location.pathname}`)}`;
 
-        // Pack
-        const sesTot = Number(paciente.SesionesTotales) || 0;
-        const sesHechas = Number(paciente.SesionesRealizadas) || 0;
+        const sesTot = Number(paciente.SesionesTotales) || 0, sesHechas = Number(paciente.SesionesRealizadas) || 0;
         const packCard = document.getElementById('packProgressCard');
         if (sesTot > 1) {
           packCard.classList.remove('hidden');
@@ -1137,7 +1229,6 @@
           document.getElementById('packBar').style.width = Math.min(100, Math.round((sesHechas / sesTot) * 100)) + '%';
         } else { packCard.classList.add('hidden'); }
 
-        // Evolución Medidas y Nutrición
         const medBox = document.getElementById('profMedidasBox');
         if (medidas && medidas.length) {
           medBox.classList.remove('hidden');
@@ -1146,41 +1237,57 @@
           document.getElementById('profMedidasDelta').textContent = diffPeso ? `${diffPeso > 0 ? '+' : ''}${diffPeso} kg` : `${medidas.length} controles`;
           document.getElementById('profMedidasList').innerHTML = [...medidas].reverse().map(m => `
             <div class="bg-stone-50 rounded-2xl p-3 text-xs space-y-1">
-              <div class="flex justify-between font-bold text-stone-800">
-                <span>📅 ${formatDateAR(m.Fecha)}</span>
-                <span class="text-brand">${m.PesoKg ? m.PesoKg + ' kg' : ''} ${m.GrasaPct ? '• ' + m.GrasaPct + '% grasa' : ''}</span>
-              </div>
-              <p class="text-[11px] text-stone-600">
-                ${m.CinturaCm ? `Cintura: <b>${m.CinturaCm}cm</b> ` : ''}
-                ${m.AbdomenCm ? `• Abd: <b>${m.AbdomenCm}cm</b> ` : ''}
-                ${m.CaderaCm ? `• Cadera: <b>${m.CaderaCm}cm</b>` : ''}
-              </p>
-              ${m.Notas ? `<p class="text-[11px] text-stone-500 italic">${m.Notas}</p>` : ''}
+              <div class="flex justify-between font-bold text-stone-800"><span>📅 ${formatDateAR(m.Fecha)}</span><span class="text-brand">${m.PesoKg ? m.PesoKg + ' kg' : ''} ${m.GrasaPct ? '• ' + m.GrasaPct + '% grasa' : ''}</span></div>
+              <p class="text-[11px] text-stone-600">${m.CinturaCm ? `Cintura: <b>${m.CinturaCm}cm</b> ` : ''}${m.AbdomenCm ? `• Abd: <b>${m.AbdomenCm}cm</b> ` : ''}${m.CaderaCm ? `• Cadera: <b>${m.CaderaCm}cm</b>` : ''}</p>
             </div>`).join('');
         } else { medBox.classList.add('hidden'); }
 
-        // Gift Cards
         const gcBox = document.getElementById('profGiftCardsBox');
         if (giftcards && giftcards.length) {
           gcBox.classList.remove('hidden');
-          document.getElementById('profGiftCardsList').innerHTML = giftcards.map(g => `
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex justify-between items-center">
-              <div><p class="text-xs font-bold text-amber-900">🎁 ${g.MontoOServicio}</p><p class="text-[11px] text-amber-700">Código: <strong>${g.Codigo}</strong></p></div>
-              <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">ACTIVA</span>
-            </div>`).join('');
+          document.getElementById('profGiftCardsList').innerHTML = giftcards.map(g => `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex justify-between items-center"><div><p class="text-xs font-bold text-amber-900">🎁 ${g.MontoOServicio}</p><p class="text-[11px] text-amber-700">Código: <strong>${g.Codigo}</strong></p></div><span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">ACTIVA</span></div>`).join('');
         } else { gcBox.classList.add('hidden'); }
 
-        // Turnos + Cuidados Pre/Post + Botón Reprogramar (regla 24hs)
         const allowReprog = String(STATE.config.permitir_reprogramacion || 'SI').toUpperCase() === 'SI';
         const minHrs = Number(STATE.config.horas_min_reprogramacion) || 24;
+        const mpOk = String(STATE.config.mp_habilitado) === 'SI';
+        const allowTotal = String(STATE.config.mp_permitir_pago_total || 'SI').toUpperCase() === 'SI';
         const waDuena = String(STATE.config.whatsapp_duena || '').replace(/[^\d]/g, '');
-        const badgeColors = { 'Confirmado': 'bg-emerald-100 text-emerald-700', 'Pendiente Seña': 'bg-amber-100 text-amber-800', 'Completado': 'bg-sky-100 text-sky-700', 'Cancelado': 'bg-red-100 text-red-700', 'No Asistió': 'bg-red-100 text-red-700' };
+        const badgeColors = { 'Confirmado': 'bg-emerald-100 text-emerald-700', 'Pendiente Seña': 'bg-amber-100 text-amber-800', 'Pendiente Pago MP': 'bg-sky-100 text-sky-700', 'Completado': 'bg-sky-100 text-sky-700', 'Cancelado': 'bg-red-100 text-red-700', 'No Asistió': 'bg-red-100 text-red-700' };
 
         document.getElementById('profTurnosList').innerHTML = turnos.length ? turnos.map(t => {
-          const isActive = t.Estado === 'Confirmado' || t.Estado === 'Pendiente Seña';
+          const isActive = !['Completado', 'Cancelado', 'No Asistió'].includes(t.Estado);
           const hrsLeft = getHoursUntilLocal(t.Fecha, t.Hora);
           const canSelfReprog = allowReprog && isActive && hrsLeft >= minHrs;
           const lockedByRule = allowReprog && isActive && hrsLeft > 0 && hrsLeft < minHrs;
+
+          const precio = Number(t.Precio) || 0;
+          const pagado = Number(t.MontoPagado) || 0;
+          const saldo = Number(t.SaldoPendiente) || 0;
+          const sena = Number(t.SenaMonto) || 0;
+
+          let payBanner = '';
+          if (precio > 0 && !['Cancelado', 'No Asistió'].includes(t.Estado)) {
+            if (saldo <= 0) {
+              payBanner = `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-[11px] text-emerald-800 flex items-center justify-between">
+                <span><b>✅ Servicio Pagado al 100%</b> ($${pagado.toLocaleString('es-AR')})</span>
+                ${t.MP_PaymentID ? `<span class="text-[10px] opacity-75">MP #${t.MP_PaymentID}</span>` : ''}
+              </div>`;
+            } else if (pagado > 0) {
+              payBanner = `<div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5 text-[11px] text-sky-900 space-y-2">
+                <div class="flex justify-between"><span>💳 <b>Seña abonada:</b> $${pagado.toLocaleString('es-AR')}</span><span><b>Saldo:</b> $${saldo.toLocaleString('es-AR')}</span></div>
+                ${mpOk && isActive && allowTotal ? `<button onclick="payTurnoFromProfile('${t.ID}','Saldo')" class="w-full mp-btn text-white py-2 rounded-xl font-bold text-[11px]">⚡ Pagar Saldo ($${saldo.toLocaleString('es-AR')}) con Mercado Pago</button>` : ''}
+              </div>`;
+            } else if (isActive) {
+              payBanner = `<div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-2.5 text-[11px] text-amber-900 space-y-2">
+                <div class="flex justify-between"><span>⏳ <b>Pago pendiente</b></span><span>Total: $${precio.toLocaleString('es-AR')}</span></div>
+                ${mpOk ? `<div class="grid ${allowTotal && sena < precio ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+                  ${sena > 0 && sena < precio ? `<button onclick="payTurnoFromProfile('${t.ID}','Seña')" class="mp-btn text-white py-2 rounded-xl font-bold text-[11px]">Pagar Seña $${sena.toLocaleString('es-AR')}</button>` : ''}
+                  ${allowTotal ? `<button onclick="payTurnoFromProfile('${t.ID}','Total')" class="bg-emerald-600 text-white py-2 rounded-xl font-bold text-[11px]">Pagar Total $${precio.toLocaleString('es-AR')}</button>` : ''}
+                </div>` : ''}
+              </div>`;
+            }
+          }
 
           return `
             <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-2.5">
@@ -1192,115 +1299,94 @@
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${badgeColors[t.Estado] || 'bg-stone-100'}">${t.Estado}</span>
               </div>
-              ${(t.CuidadosPre || t.CuidadosPost) ? `
-                <div class="bg-amber-50/70 border border-amber-200/60 rounded-2xl p-2.5 text-[11px] text-amber-900 space-y-1">
-                  ${t.CuidadosPre && isActive ? `<p><b>📋 Pre-sesión:</b> ${t.CuidadosPre}</p>` : ''}
-                  ${t.CuidadosPost ? `<p><b>🌿 Post-sesión:</b> ${t.CuidadosPost}</p>` : ''}
-                </div>` : ''}
+              ${payBanner}
+              ${(t.CuidadosPre || t.CuidadosPost) ? `<div class="bg-stone-50 border border-stone-200/70 rounded-2xl p-2.5 text-[11px] text-stone-700 space-y-1">${t.CuidadosPre && isActive ? `<p><b>📋 Pre-sesión:</b> ${t.CuidadosPre}</p>` : ''}${t.CuidadosPost ? `<p><b>🌿 Post-sesión:</b> ${t.CuidadosPost}</p>` : ''}</div>` : ''}
               ${canSelfReprog ? `<button onclick="openReprogModal('${t.ID}')" class="w-full py-2 rounded-xl border border-[var(--brand)] text-brand text-xs font-bold hover:bg-brand-soft transition">🔄 Reprogramar turno (sin perder seña)</button>` : ''}
-              ${lockedByRule ? `<a href="https://wa.me/${waDuena}?text=${encodeURIComponent(`Hola! Faltan menos de ${minHrs}hs para mi turno del ${formatDateAR(t.Fecha)} ${t.Hora}hs y necesito consultar por un cambio.`)}" target="_blank" class="block text-center py-2 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-semibold">⏳ Faltan menos de ${minHrs}hs — Consultar cambio por WA</a>` : ''}
+              ${lockedByRule ? `<a href="https://wa.me/${waDuena}?text=${encodeURIComponent(`Hola! Faltan menos de ${minHrs}hs para mi turno del ${formatDateAR(t.Fecha)} ${t.Hora}hs y necesito consultar un cambio.`)}" target="_blank" class="block text-center py-2 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-semibold">⏳ Faltan menos de ${minHrs}hs — Consultar cambio por WA</a>` : ''}
             </div>`;
         }).join('') : '<p class="text-xs text-stone-400 text-center py-4">Sin turnos recientes.</p>';
 
-        // Pedidos Tienda
         const pedBox = document.getElementById('profPedidosBox');
         if (pedidosTienda && pedidosTienda.length) {
           pedBox.classList.remove('hidden');
-          document.getElementById('profPedidosList').innerHTML = pedidosTienda.map(p => `
-            <div class="bg-white rounded-2xl p-3 border border-stone-200/70 flex justify-between items-center text-xs">
-              <div><p class="font-bold">${p.ProductoNombre} (x${p.Cantidad})</p><p class="text-[11px] text-stone-500">${formatDateAR(p.Fecha)} • $${Number(p.Total).toLocaleString('es-AR')}</p></div>
-              <span class="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[10px]">${p.Estado}</span>
-            </div>`).join('');
+          document.getElementById('profPedidosList').innerHTML = pedidosTienda.map(p => `<div class="bg-white rounded-2xl p-3 border border-stone-200/70 flex justify-between items-center text-xs"><div><p class="font-bold">${p.ProductoNombre} (x${p.Cantidad})</p><p class="text-[11px] text-stone-500">${formatDateAR(p.Fecha)} • $${Number(p.Total).toLocaleString('es-AR')}</p></div><span class="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[10px]">${p.Estado}</span></div>`).join('');
         } else { pedBox.classList.add('hidden'); }
 
         document.getElementById('profileResult').classList.remove('hidden');
       } catch (e) { showToast('Error al buscar tu perfil.'); }
     }
 
-    function copyMyRef() {
-      const code = document.getElementById('profRefCode').textContent;
-      copyText(code, '¡Código de referida copiado!');
+    async function payTurnoFromProfile(turnoId, tipoPago) {
+      const wa = document.getElementById('lookupWa').value.replace(/[^\d]/g, '') || localStorage.getItem('panacea_client_wa') || '';
+      showToast('Generando link de Mercado Pago...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'crearLinkPagoMP',
+            data: { TurnoID: turnoId, WhatsApp: wa, TipoPago: tipoPago, ReturnUrl: window.location.origin + window.location.pathname }
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        const mp = json.data;
+        window.location.href = mp.modoTest ? (mp.sandboxUrl || mp.checkoutUrl) : mp.checkoutUrl;
+      } catch (e) { showToast(e.message); }
     }
 
-    // ==================== REPROGRAMAR TURNO ====================
+    function copyMyRef() { copyText(document.getElementById('profRefCode').textContent, '¡Código de referida copiado!'); }
+
+    // ==================== REPROGRAMAR ====================
     function openReprogModal(turnoId) {
-      const t = (STATE.myProfile.turnos || []).find(x => x.ID === turnoId);
-      if (!t) return;
+      const t = (STATE.myProfile.turnos || []).find(x => x.ID === turnoId); if (!t) return;
       STATE.reprogTarget = t;
       document.getElementById('reprogInfo').innerHTML = `<strong>${t.ServicioNombre}</strong><br/>Actual: ${formatDateAR(t.Fecha)} a las ${t.Hora} hs con ${t.EmpleadoNombre}`;
       const minDate = toLocalISO(new Date(Date.now() + 86400000));
-      document.getElementById('reprogFecha').min = minDate;
-      document.getElementById('reprogFecha').value = minDate;
-      renderReprogSlots();
-      document.getElementById('reprogModal').classList.remove('hidden');
-      lucide.createIcons();
+      document.getElementById('reprogFecha').min = minDate; document.getElementById('reprogFecha').value = minDate;
+      renderReprogSlots(); document.getElementById('reprogModal').classList.remove('hidden'); lucide.createIcons();
     }
-
     function renderReprogSlots() {
-      const t = STATE.reprogTarget;
-      const fecha = document.getElementById('reprogFecha').value;
-      const slots = getTimeSlotsList();
-      document.getElementById('reprogSlots').innerHTML = slots.map(h => {
-        const blocked = isSlotBlocked(fecha, h, t.EmpleadoID);
-        const profBusy = STATE.turnosOcupados.some(x => x.Fecha === fecha && x.Hora === h && x.EmpleadoID === t.EmpleadoID);
-        const eqBusy = isAparatoBusy(fecha, h, t.Aparato);
-        if (blocked || profBusy || eqBusy) {
+      const t = STATE.reprogTarget, fecha = document.getElementById('reprogFecha').value;
+      document.getElementById('reprogSlots').innerHTML = getTimeSlotsList().map(h => {
+        if (isSlotBlocked(fecha, h, t.EmpleadoID) || STATE.turnosOcupados.some(x => x.Fecha === fecha && x.Hora === h && x.EmpleadoID === t.EmpleadoID) || isAparatoBusy(fecha, h, t.Aparato)) {
           return `<button disabled class="py-2 rounded-xl text-xs bg-stone-100 text-stone-300 line-through">${h}</button>`;
         }
         return `<button onclick="confirmReprogramar('${fecha}','${h}')" class="py-2 rounded-xl text-xs font-bold border border-stone-200 hover:bg-brand hover:text-white transition">${h} hs</button>`;
       }).join('');
     }
-
     async function confirmReprogramar(nuevaFecha, nuevaHora) {
-      if (!confirm(`¿Confirmás mover tu turno al ${formatDateAR(nuevaFecha)} a las ${nuevaHora} hs?`)) return;
+      if (!confirm(`¿Mover tu turno al ${formatDateAR(nuevaFecha)} a las ${nuevaHora} hs?`)) return;
       showToast('Reprogramando...');
       try {
         const wa = document.getElementById('lookupWa').value.replace(/[^\d]/g, '');
-        const res = await fetch(API_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'reprogramarTurno', data: { TurnoID: STATE.reprogTarget.ID, WhatsApp: wa, NuevaFecha: nuevaFecha, NuevaHora: nuevaHora } })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-        closeModal('reprogModal');
-        showToast('¡Turno reprogramado con éxito! ✨');
-        await loadPublicData();
-        await searchClientProfile();
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reprogramarTurno', data: { TurnoID: STATE.reprogTarget.ID, WhatsApp: wa, NuevaFecha: nuevaFecha, NuevaHora: nuevaHora } }) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        closeModal('reprogModal'); showToast('¡Turno reprogramado! ✨');
+        await loadPublicData(); await searchClientProfile();
       } catch (e) { showToast(e.message); }
     }
 
     // ==================== LISTA DE ESPERA ====================
-    function populateWaitlistServices() {
-      document.getElementById('wlServicio').innerHTML = STATE.servicios.map(s => `<option value="${s.Nombre}">${s.Nombre}</option>`).join('');
-    }
+    function populateWaitlistServices() { document.getElementById('wlServicio').innerHTML = STATE.servicios.map(s => `<option value="${s.Nombre}">${s.Nombre}</option>`).join(''); }
     function openWaitlistModal() { document.getElementById('waitlistModal').classList.remove('hidden'); lucide.createIcons(); }
-
     async function submitWaitlist() {
-      const Nombre = document.getElementById('wlNombre').value.trim();
-      const WhatsApp = document.getElementById('wlWa').value.trim();
+      const Nombre = document.getElementById('wlNombre').value.trim(), WhatsApp = document.getElementById('wlWa').value.trim();
       if (!Nombre || !WhatsApp) { showToast('Completá tu nombre y WhatsApp.'); return; }
-      const btn = document.getElementById('btnSubmitWl');
-      btn.disabled = true; btn.textContent = 'Anotando...';
+      const btn = document.getElementById('btnSubmitWl'); btn.disabled = true; btn.textContent = 'Anotando...';
       try {
-        await fetch(API_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'crearEspera', data: { Nombre, WhatsApp, FechaDeseada: document.getElementById('wlFecha').value, FranjaHoraria: document.getElementById('wlFranja').value, ServicioNombre: document.getElementById('wlServicio').value } })
-        });
-        showToast('¡Anotada! Te avisamos por WhatsApp si se libera lugar ✨');
-        closeModal('waitlistModal');
-      } catch (e) { showToast('Error al anotarte.'); }
-      finally { btn.disabled = false; btn.textContent = 'Anotarme ahora'; }
+        await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'crearEspera', data: { Nombre, WhatsApp, FechaDeseada: document.getElementById('wlFecha').value, FranjaHoraria: document.getElementById('wlFranja').value, ServicioNombre: document.getElementById('wlServicio').value } }) });
+        showToast('¡Anotada! Te avisamos por WhatsApp si se libera lugar ✨'); closeModal('waitlistModal');
+      } catch (e) { showToast('Error al anotarte.'); } finally { btn.disabled = false; btn.textContent = 'Anotarme ahora'; }
     }
 
-    // ==================== UTILIDADES ====================
+    // ==================== UTILIDADES + PWA ====================
     function switchTab(tab) {
       ['Reservar', 'Tienda', 'MiEspacio', 'Info'].forEach(t => {
         document.getElementById('view' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('nav' + t);
         if (btn) { btn.classList.toggle('text-brand', t === tab); btn.classList.toggle('text-stone-400', t !== tab); }
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' }); lucide.createIcons();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function copyText(txt, msg) { navigator.clipboard.writeText(txt); showToast(msg); }
@@ -1326,16 +1412,10 @@
     }
     function toLocalISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function formatDateAR(iso) { if (!iso) return '-'; const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; }
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3400);
-    }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3400); }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
   </script>
 </body>
