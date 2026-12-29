@@ -31,6 +31,11 @@
     .fade-in { animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .mp-btn { background: linear-gradient(135deg, #009ee3 0%, #007eb5 100%); }
+
+    html { font-size: calc(16px * var(--font-scale, 1)); }
+    .text-\[10px\] { font-size: calc(10px * var(--font-scale, 1)) !important; }
+    .text-\[11px\] { font-size: calc(11px * var(--font-scale, 1)) !important; }
+    .top-\[61px\] { top: calc(61px * var(--font-scale, 1)) !important; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -354,6 +359,20 @@
             </div>
           </div>
 
+          <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-stone-700">Tamaño de Letra (Clientas + Admin)</label>
+              <span id="fontScaleLabel" class="text-[11px] font-bold text-brand">Normal (100%)</span>
+            </div>
+            <input type="hidden" id="cfg_tamano_fuente" value="1" />
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-fscale="1" onclick="setFontScale('1')" class="font-scale-btn py-2 rounded-xl border border-stone-200 bg-white text-xs font-bold text-stone-700 transition">A<span class="block text-[10px] font-normal">Normal</span></button>
+              <button type="button" data-fscale="1.12" onclick="setFontScale('1.12')" class="font-scale-btn py-2 rounded-xl border border-stone-200 bg-white text-sm font-bold text-stone-700 transition">A<span class="block text-[10px] font-normal">Mediana</span></button>
+              <button type="button" data-fscale="1.22" onclick="setFontScale('1.22')" class="font-scale-btn py-2 rounded-xl border border-stone-200 bg-white text-base font-bold text-stone-700 transition">A+<span class="block text-[10px] font-normal">Grande</span></button>
+              <button type="button" data-fscale="1.32" onclick="setFontScale('1.32')" class="font-scale-btn py-2 rounded-xl border border-stone-200 bg-white text-lg font-bold text-stone-700 transition">A++<span class="block text-[10px] font-normal">Extra</span></button>
+            </div>
+          </div>
+
           <!-- BLOQUE MERCADO PAGO -->
           <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">💳 Integración Mercado Pago (Seña o Pago Completo)</h3>
@@ -504,6 +523,7 @@
       document.getElementById('admStudioName').textContent = c.nombre_estudio || 'Panacea';
       document.getElementById('userRoleBadge').textContent = SESSION.user.Rol;
       document.getElementById('userNameLabel').textContent = SESSION.user.Nombre;
+      previewFontScale(c.tamano_fuente || '1');
     }
     function previewColor(hex) {
       document.documentElement.style.setProperty('--brand', hex);
@@ -511,6 +531,34 @@
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', hex);
     }
     function setPresetColor(hex) { document.getElementById('cfg_color_primario').value = hex; previewColor(hex); }
+
+    function previewFontScale(scale) {
+      const val = String(scale || '1');
+      document.documentElement.style.setProperty('--font-scale', val);
+      localStorage.setItem('panacea_font_scale', val);
+      highlightFontScaleBtn(val);
+    }
+
+    function setFontScale(scale) {
+      const inp = document.getElementById('cfg_tamano_fuente');
+      if (inp) inp.value = scale;
+      previewFontScale(scale);
+    }
+
+    function highlightFontScaleBtn(scale) {
+      const labels = { '1': 'Normal (100%)', '1.12': 'Mediana (112%)', '1.22': 'Grande (122%)', '1.32': 'Extra Grande (132%)' };
+      const lbl = document.getElementById('fontScaleLabel');
+      if (lbl) lbl.textContent = labels[String(scale)] || 'Normal (100%)';
+      document.querySelectorAll('.font-scale-btn').forEach(btn => {
+        const active = btn.dataset.fscale === String(scale);
+        btn.classList.toggle('bg-brand', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-[var(--brand)]', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-stone-700', !active);
+        btn.classList.toggle('border-stone-200', !active);
+      });
+    }
 
     function buildRoleNav() {
       const role = SESSION.user.Rol;
@@ -1118,8 +1166,38 @@
     // ========================================================================
     // 5. COMISIONES Y LIQUIDACIONES
     // ========================================================================
+    // ========================================================================
+    // 5. LIQUIDACIONES Y COMISIONES (COMISIÓN / POR DÍA / MIXTO / SUELDO FIJO)
+    // ========================================================================
+    let _liqCtx = null;
+
+    function getEmpPayScheme(e) {
+      const tipo = e.TipoPago || (Number(e.ComisionPct) > 0 ? 'Solo Comisión' : 'Por Día');
+      const pct = Number(e.ComisionPct) || 0;
+      const valorDia = Number(e.ValorDia) || 0;
+      const sueldoFijo = Number(e.SueldoFijo) || 0;
+      return {
+        tipo,
+        pct,
+        valorDia,
+        sueldoFijo,
+        usaComision: tipo === 'Solo Comisión' || tipo === 'Día + Comisión',
+        usaDia: tipo === 'Por Día' || tipo === 'Día + Comisión',
+        usaFijo: tipo === 'Sueldo Fijo'
+      };
+    }
+
+    function getEmpPayBadgeText(e) {
+      const s = getEmpPayScheme(e);
+      if (s.tipo === 'Por Día') return `$${s.valorDia.toLocaleString('es-AR')} / día (sin com.)`;
+      if (s.tipo === 'Día + Comisión') return `$${s.valorDia.toLocaleString('es-AR')}/día + ${s.pct}% com.`;
+      if (s.tipo === 'Sueldo Fijo') return `Fijo $${s.sueldoFijo.toLocaleString('es-AR')}`;
+      return `${s.pct}% comisión`;
+    }
+
     function setComRange(tipo) {
-      const now = new Date(); let desde = new Date(now);
+      const now = new Date();
+      let desde = new Date(now);
       if (tipo === 'semana') desde.setDate(now.getDate() - 6);
       else if (tipo === 'quincena') desde.setDate(now.getDate() - 14);
       else desde = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -1127,38 +1205,108 @@
       document.getElementById('comHasta').value = toLocalISO(now);
       renderComisiones();
     }
+
     function getTurnosComisionEmpleado(empId, desde, hasta, soloPend) {
-      return (DB.turnos || []).filter(t => t.EmpleadoID === empId && t.Estado === 'Completado' && (!desde || t.Fecha >= desde) && (!hasta || t.Fecha <= hasta) && (!soloPend || !String(t.LiquidacionID || '').trim())).sort((a, b) => (a.Fecha + a.Hora).localeCompare(b.Fecha + b.Hora));
+      return (DB.turnos || []).filter(t =>
+        t.EmpleadoID === empId &&
+        t.Estado === 'Completado' &&
+        (!desde || t.Fecha >= desde) &&
+        (!hasta || t.Fecha <= hasta) &&
+        (!soloPend || !String(t.LiquidacionID || '').trim())
+      ).sort((a, b) => (a.Fecha + a.Hora).localeCompare(b.Fecha + b.Hora));
     }
+
     function renderComisiones() {
       const isEmp = SESSION.user.Rol === 'Empleada';
-      document.getElementById('comTitle').textContent = isEmp ? 'Mis Comisiones' : 'Liquidación de Comisiones';
-      const desde = document.getElementById('comDesde').value, hasta = document.getElementById('comHasta').value, soloPend = document.getElementById('comSoloPend').value === 'pendientes';
-      const emps = isEmp ? (DB.empleados || []).filter(e => e.ID === SESSION.user.ID) : (DB.empleados || []).filter(e => e.Rol !== 'Secretaria');
-      let totalPend = 0, totalSesPend = 0;
+      document.getElementById('comTitle').textContent = isEmp ? 'Mis Pagos y Comisiones' : 'Liquidación de Personal y Comisiones';
 
-      document.getElementById('comisionesList').innerHTML = emps.map(e => {
-        const turnosPend = getTurnosComisionEmpleado(e.ID, desde, hasta, true);
-        const turnosVista = soloPend ? turnosPend : getTurnosComisionEmpleado(e.ID, desde, hasta, false);
-        const pct = Number(e.ComisionPct) || 0;
-        const comPend = Math.round(turnosPend.reduce((s, t) => s + (Number(t.Precio) || 0), 0) * pct / 100);
-        totalPend += comPend; totalSesPend += turnosPend.length;
-        const factVista = turnosVista.reduce((s, t) => s + (Number(t.Precio) || 0), 0);
-        const comVista = Math.round(factVista * pct / 100);
+      const desde = document.getElementById('comDesde').value;
+      const hasta = document.getElementById('comHasta').value;
+      const soloPend = document.getElementById('comSoloPend').value === 'pendientes';
+
+      // Ahora incluye Secretarias / Recepción y cualquier esquema (Por Día, Fijo, Mixto, Comisión)
+      const emps = isEmp
+        ? (DB.empleados || []).filter(e => e.ID === SESSION.user.ID)
+        : (DB.empleados || []).filter(e => {
+            if (e.Activo === 'NO') return false;
+            if (e.Rol !== 'Dueña') return true;
+            const s = getEmpPayScheme(e);
+            return s.pct > 0 || s.valorDia > 0 || s.sueldoFijo > 0;
+          });
+
+      let totalPend = 0;
+      let totalSesPend = 0;
+
+      document.getElementById('comisionesList').innerHTML = emps.length ? emps.map(e => {
+        const s = getEmpPayScheme(e);
+        const turnosPend = s.usaComision ? getTurnosComisionEmpleado(e.ID, desde, hasta, true) : [];
+        const turnosVista = s.usaComision ? (soloPend ? turnosPend : getTurnosComisionEmpleado(e.ID, desde, hasta, false)) : [];
+
+        const factPend = turnosPend.reduce((acc, t) => acc + (Number(t.Precio) || 0), 0);
+        const comPend = s.usaComision ? Math.round(factPend * s.pct / 100) : 0;
+        totalPend += comPend;
+        totalSesPend += turnosPend.length;
+
+        const factVista = turnosVista.reduce((acc, t) => acc + (Number(t.Precio) || 0), 0);
+        const comVista = s.usaComision ? Math.round(factVista * s.pct / 100) : 0;
+
+        let rightTopLabel = soloPend ? 'Com. Pendiente' : 'Com. Período';
+        let rightBigVal = '$' + comVista.toLocaleString('es-AR');
+        let rightSub = `${turnosVista.length} ses. • Fact: $${factVista.toLocaleString('es-AR')}`;
+
+        if (s.tipo === 'Por Día') {
+          rightTopLabel = 'Valor del Día';
+          rightBigVal = '$' + s.valorDia.toLocaleString('es-AR');
+          rightSub = 'Cargar días al liquidar';
+        } else if (s.tipo === 'Sueldo Fijo') {
+          rightTopLabel = 'Sueldo Fijo';
+          rightBigVal = '$' + s.sueldoFijo.toLocaleString('es-AR');
+          rightSub = 'Sin comisión por turno';
+        } else if (s.tipo === 'Día + Comisión') {
+          rightTopLabel = 'Com. Pendiente + Días';
+          rightBigVal = '$' + comVista.toLocaleString('es-AR');
+          rightSub = `${turnosVista.length} ses. + $${s.valorDia.toLocaleString('es-AR')}/día`;
+        }
+
+        const miniDetail = s.usaComision
+          ? (turnosVista.length
+              ? `<div class="bg-stone-50 rounded-2xl p-2.5 space-y-1 text-[11px]">
+                  ${turnosVista.slice(0, 3).map(t => `
+                    <div class="flex justify-between gap-2">
+                      <span class="truncate text-stone-700">${formatDateAR(t.Fecha)} • ${t.PacienteNombre}</span>
+                      <span class="font-bold shrink-0 ${t.LiquidacionID ? 'text-emerald-600' : ''}">${t.LiquidacionID ? '✓ ' : ''}$${Math.round((Number(t.Precio) || 0) * s.pct / 100).toLocaleString('es-AR')}</span>
+                    </div>`).join('')}
+                  ${turnosVista.length > 3 ? `<p class="text-[10px] text-brand font-bold">+ ${turnosVista.length - 3} turnos más...</p>` : ''}
+                </div>`
+              : `<p class="text-[11px] text-stone-400 bg-stone-50 rounded-xl p-2.5">${s.usaDia ? 'Sin tratamientos en este rango (podés liquidar igual los días trabajados).' : 'Sin sesiones completadas en este rango.'}</p>`)
+          : `<p class="text-[11px] text-stone-500 bg-stone-50 rounded-xl p-2.5">${s.tipo === 'Por Día' ? 'Esquema por jornada diaria sin comisiones. Tocá Liquidar para ingresar los días.' : 'Esquema de sueldo fijo mensual/quincenal sin comisiones.'}</p>`;
+
         return `
           <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
             <div class="flex justify-between items-start gap-2">
-              <div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${pct}% comisión</span><h3 class="font-bold text-sm mt-1">${e.Nombre}</h3><p class="text-[11px] text-stone-500">${e.Especialidad || e.Rol}</p></div>
-              <div class="text-right"><p class="text-[10px] font-bold uppercase text-stone-400">${soloPend ? 'Pendiente' : 'Período'}</p><p class="text-xl font-extrabold ${comPend > 0 ? 'text-amber-700' : 'text-emerald-700'}">$${comVista.toLocaleString('es-AR')}</p><p class="text-[10px] text-stone-400">${turnosVista.length} ses. • $${factVista.toLocaleString('es-AR')}</p></div>
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${getEmpPayBadgeText(e)}</span>
+                <h3 class="font-bold text-stone-900 text-sm mt-1">${e.Nombre}</h3>
+                <p class="text-[11px] text-stone-500">${e.Especialidad || e.Rol}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] font-bold uppercase text-stone-400">${rightTopLabel}</p>
+                <p class="text-xl font-extrabold ${comPend > 0 ? 'text-amber-700' : 'text-stone-900'}">${rightBigVal}</p>
+                <p class="text-[10px] text-stone-400">${rightSub}</p>
+              </div>
             </div>
-            ${turnosVista.length ? `<div class="bg-stone-50 rounded-2xl p-2.5 space-y-1 text-[11px]">${turnosVista.slice(0, 3).map(t => `<div class="flex justify-between gap-2"><span class="truncate text-stone-700">${formatDateAR(t.Fecha)} • ${t.PacienteNombre}</span><span class="font-bold shrink-0 ${t.LiquidacionID ? 'text-emerald-600' : ''}">${t.LiquidacionID ? '✓ ' : ''}$${Math.round((Number(t.Precio)||0)*pct/100).toLocaleString('es-AR')}</span></div>`).join('')}${turnosVista.length > 3 ? `<p class="text-[10px] text-brand font-bold">+ ${turnosVista.length - 3} turnos más...</p>` : ''}</div>` : '<p class="text-[11px] text-stone-400 bg-stone-50 rounded-xl p-2.5">Sin sesiones en este rango.</p>'}
+
+            ${miniDetail}
+
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
-              <button onclick="openModalLiquidar('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-brand text-white text-[11px] font-bold">${!isEmp && turnosPend.length ? '💸 Desglose y Liquidar' : '📋 Ver Desglose'}</button>
-              <button onclick="imprimirPreLiquidacion('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">🖨️ PDF</button>
-              ${e.WhatsApp ? `<button onclick="enviarWaPreLiquidacion('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA</button>` : ''}
+              <button onclick="openModalLiquidar('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-brand text-white text-[11px] font-bold">
+                ${!isEmp ? '💸 Liquidar / Desglose' : '📋 Ver Detalle'}
+              </button>
+              ${s.usaComision ? `<button onclick="imprimirPreLiquidacion('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">🖨️ PDF</button>` : ''}
+              ${e.WhatsApp && s.usaComision ? `<button onclick="enviarWaPreLiquidacion('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA</button>` : ''}
             </div>
           </div>`;
-      }).join('');
+      }).join('') : '<p class="text-xs text-stone-400">Sin integrantes para mostrar.</p>';
 
       const liqs = (DB.liquidaciones || []).filter(l => (!desde || l.FechaPago >= desde) && (!hasta || l.FechaPago <= hasta));
       document.getElementById('kpiComPend').textContent = '$' + totalPend.toLocaleString('es-AR');
@@ -1166,110 +1314,475 @@
       document.getElementById('kpiComSes').textContent = totalSesPend;
 
       const allLiqs = [...(DB.liquidaciones || [])].reverse();
-      document.getElementById('liquidacionesHistList').innerHTML = allLiqs.length ? allLiqs.slice(0, 15).map(l => `
-        <div class="bg-stone-50 rounded-2xl p-3 flex flex-wrap justify-between items-center gap-2 text-xs">
-          <div><span class="font-extrabold text-brand">${l.ID}</span> <b>${l.EmpleadoNombre}</b> <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">PAGADO</span><p class="text-[11px] text-stone-500 mt-0.5">${formatDateAR(l.Desde)} al ${formatDateAR(l.Hasta)} • ${l.CantTurnos} turnos • ${l.MetodoPago}</p></div>
-          <div class="flex items-center gap-1.5"><span class="font-extrabold text-sm text-emerald-700 mr-1">$${Number(l.TotalPagado).toLocaleString('es-AR')}</span><button onclick="imprimirReciboHistorico('${l.ID}')" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">PDF</button><button onclick="enviarWaLiquidacion('${l.ID}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">WA</button></div>
-        </div>`).join('') : '<p class="text-xs text-stone-400">Sin liquidaciones cerradas aún.</p>';
+      document.getElementById('liquidacionesHistList').innerHTML = allLiqs.length ? allLiqs.slice(0, 20).map(l => {
+        const parts = [];
+        if (Number(l.MontoDias) > 0) parts.push(`${l.DiasTrabajados} día(s): $${Number(l.MontoDias).toLocaleString('es-AR')}`);
+        if (Number(l.SueldoFijo) > 0) parts.push(`Fijo: $${Number(l.SueldoFijo).toLocaleString('es-AR')}`);
+        if (Number(l.ComisionBase) > 0) parts.push(`Com. (${l.CantTurnos} ses.): $${Number(l.ComisionBase).toLocaleString('es-AR')}`);
+        if (Number(l.Bonos) > 0) parts.push(`Bonos: +$${Number(l.Bonos).toLocaleString('es-AR')}`);
+        if (Number(l.Adelantos) > 0) parts.push(`Adel: -$${Number(l.Adelantos).toLocaleString('es-AR')}`);
+
+        return `
+          <div class="bg-stone-50 rounded-2xl p-3 flex flex-wrap justify-between items-center gap-2 text-xs">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-brand">${l.ID}</span>
+                <b>${l.EmpleadoNombre}</b>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">PAGADO</span>
+                ${l.TipoPago ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${l.TipoPago}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-stone-500 mt-0.5">${formatDateAR(l.Desde)} al ${formatDateAR(l.Hasta)} • ${l.MetodoPago} • ${formatDateAR(l.FechaPago)}</p>
+              ${parts.length ? `<p class="text-[10px] text-stone-600 mt-0.5">${parts.join(' • ')}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-sm text-emerald-700 mr-1">$${Number(l.TotalPagado).toLocaleString('es-AR')}</span>
+              <button onclick="imprimirReciboHistorico('${l.ID}')" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">PDF</button>
+              <button onclick="enviarWaLiquidacion('${l.ID}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">WA</button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="text-xs text-stone-400">Sin liquidaciones cerradas aún.</p>';
     }
 
     function openModalLiquidar(empId) {
-      const emp = DB.empleados.find(e => e.ID === empId), isEmp = SESSION.user.Rol === 'Empleada';
-      const desde = document.getElementById('comDesde').value, hasta = document.getElementById('comHasta').value, pct = Number(emp.ComisionPct) || 0;
-      const turnos = getTurnosComisionEmpleado(empId, desde, hasta, false), pendientes = turnos.filter(t => !String(t.LiquidacionID || '').trim());
-      const rowsHtml = turnos.length ? turnos.map(t => {
-        const yaPag = Boolean(String(t.LiquidacionID || '').trim()), com = Math.round((Number(t.Precio) || 0) * pct / 100);
-        return `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${yaPag ? 'bg-emerald-50/50 border-emerald-200 opacity-70' : 'bg-white border-stone-200'} text-xs"><div class="flex items-center gap-2 min-w-0">${!isEmp && !yaPag ? `<input type="checkbox" class="chk-liq-turno accent-[var(--brand)]" value="${t.ID}" data-precio="${t.Precio}" checked onchange="recalcModalLiq(${pct})"/>` : ''}<div class="min-w-0"><p class="font-bold truncate">${t.PacienteNombre} — ${t.ServicioNombre}</p><p class="text-[10px] text-stone-500">${formatDateAR(t.Fecha)} ${t.Hora} • $${Number(t.Precio).toLocaleString('es-AR')} ${yaPag ? `• <b>${t.LiquidacionID}</b>` : ''}</p></div></div><span class="font-extrabold text-brand shrink-0">$${com.toLocaleString('es-AR')}</span></label>`;
-      }).join('') : '<p class="text-xs text-stone-400 text-center py-4">Sin turnos completados.</p>';
-      const payBox = (!isEmp && pendientes.length) ? `
+      const emp = DB.empleados.find(e => e.ID === empId);
+      if (!emp) return;
+      const isEmp = SESSION.user.Rol === 'Empleada';
+      const s = getEmpPayScheme(emp);
+      const desde = document.getElementById('comDesde').value;
+      const hasta = document.getElementById('comHasta').value;
+
+      const turnos = s.usaComision ? getTurnosComisionEmpleado(empId, desde, hasta, false) : [];
+      const pendientes = turnos.filter(t => !String(t.LiquidacionID || '').trim());
+      const diasConTurnos = new Set(pendientes.map(t => t.Fecha)).size;
+
+      _liqCtx = { empId: emp.ID, ...s };
+
+      let turnosBlock = '';
+      if (s.usaComision) {
+        const rowsHtml = turnos.length ? turnos.map(t => {
+          const yaPag = Boolean(String(t.LiquidacionID || '').trim());
+          const com = Math.round((Number(t.Precio) || 0) * s.pct / 100);
+          return `
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${yaPag ? 'bg-emerald-50/50 border-emerald-200 opacity-70' : 'bg-white border-stone-200'} text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                ${!isEmp && !yaPag ? `<input type="checkbox" class="chk-liq-turno accent-[var(--brand)]" value="${t.ID}" data-precio="${t.Precio}" checked onchange="recalcModalLiq()"/>` : ''}
+                <div class="min-w-0">
+                  <p class="font-bold truncate">${t.PacienteNombre} — ${t.ServicioNombre}</p>
+                  <p class="text-[10px] text-stone-500">${formatDateAR(t.Fecha)} ${t.Hora} • $${Number(t.Precio).toLocaleString('es-AR')} ${yaPag ? `• <b>${t.LiquidacionID}</b>` : ''}</p>
+                </div>
+              </div>
+              <span class="font-extrabold text-brand shrink-0">$${com.toLocaleString('es-AR')}</span>
+            </label>`;
+        }).join('') : '<p class="text-xs text-stone-400 text-center py-3 bg-stone-50 rounded-xl">No hay turnos completados en este período.</p>';
+
+        turnosBlock = `<div class="space-y-1.5 max-h-52 overflow-y-auto pr-1">${rowsHtml}</div>`;
+      }
+
+      const canPay = !isEmp && (pendientes.length > 0 || s.usaDia || s.usaFijo);
+      const payBox = canPay ? `
         <div class="bg-brand-soft/70 border border-orange-200 rounded-2xl p-3.5 space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] font-bold">Bonos (+ $)</label><input id="liq_bonos" type="number" min="0" value="0" oninput="recalcModalLiq(${pct})" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/></div><div><label class="text-[10px] font-bold">Adelantos (- $)</label><input id="liq_adel" type="number" min="0" value="0" oninput="recalcModalLiq(${pct})" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/></div></div>
-          <div class="grid grid-cols-2 gap-2"><select id="liq_met" class="w-full bg-white rounded-xl border p-2 text-xs font-semibold"><option>Transferencia</option><option>Efectivo</option><option>Mercado Pago</option></select><input id="liq_not" placeholder="Nota" class="w-full bg-white rounded-xl border p-2 text-xs"/></div>
-          <div class="bg-white rounded-xl p-3 flex justify-between items-center border border-orange-100"><div><p class="text-[10px] text-stone-500">Base: <b id="liq_base">$0</b></p><p class="text-xs font-bold">NETO A PAGAR:</p></div><span id="liq_neto" class="text-xl font-extrabold text-emerald-700">$0</span></div>
-          <button id="btnConfirmLiq" onclick="confirmarLiquidacion('${emp.ID}')" class="w-full bg-brand text-white font-bold py-3 rounded-2xl shadow">✓ Liquidar, Pagar y Registrar Egreso en Caja</button>
+          <p class="font-extrabold text-brand uppercase tracking-wider text-[11px]">Cerrar y Registrar Pago</p>
+
+          ${s.usaDia ? `
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-stone-700">Días Trabajados (acepta 0.5)</label>
+                <input id="liq_dias" type="number" step="0.5" min="0" value="${s.tipo === 'Día + Comisión' && diasConTurnos > 0 ? diasConTurnos : 0}" oninput="recalcModalLiq()" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/>
+                ${diasConTurnos > 0 ? `<p class="text-[10px] text-stone-500 mt-0.5">Turnos en ${diasConTurnos} día(s) del rango</p>` : ''}
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-700">Valor del Día ($)</label>
+                <input id="liq_valdia" type="number" min="0" value="${s.valorDia}" oninput="recalcModalLiq()" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/>
+              </div>
+            </div>` : ''}
+
+          ${s.usaFijo ? `
+            <div>
+              <label class="text-[10px] font-bold text-stone-700">Sueldo Fijo a Liquidar ($)</label>
+              <input id="liq_fijo" type="number" min="0" value="${s.sueldoFijo}" oninput="recalcModalLiq()" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/>
+            </div>` : ''}
+
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] font-bold text-stone-600">Bonos / Premios (+ $)</label><input id="liq_bonos" type="number" min="0" value="0" oninput="recalcModalLiq()" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/></div>
+            <div><label class="text-[10px] font-bold text-stone-600">Adelantos / Vales (- $)</label><input id="liq_adel" type="number" min="0" value="0" oninput="recalcModalLiq()" class="w-full bg-white rounded-xl border p-2 text-xs font-bold"/></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] font-bold text-stone-600">Medio de Pago (Caja)</label>
+              <select id="liq_met" class="w-full bg-white rounded-xl border p-2 text-xs font-semibold"><option>Transferencia</option><option>Efectivo</option><option>Mercado Pago</option></select>
+            </div>
+            <div><label class="text-[10px] font-bold text-stone-600">Nota / Referencia</label><input id="liq_not" placeholder="Ej: Semana 1 / Quincena" class="w-full bg-white rounded-xl border p-2 text-xs"/></div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 flex justify-between items-center border border-orange-100">
+            <div class="space-y-0.5 text-[11px] text-stone-600">
+              ${s.usaDia ? `<p>Días trabajados: <b id="liq_res_dias">$0</b></p>` : ''}
+              ${s.usaFijo ? `<p>Sueldo Fijo: <b id="liq_res_fijo">$0</b></p>` : ''}
+              ${s.usaComision ? `<p>Comisiones (${s.pct}%): <b id="liq_res_com">$0</b></p>` : ''}
+              <p class="text-xs font-bold text-stone-900 pt-0.5">NETO A PAGAR:</p>
+            </div>
+            <span id="liq_neto" class="text-xl font-extrabold text-emerald-700">$0</span>
+          </div>
+
+          <button id="btnConfirmLiq" onclick="confirmarLiquidacion('${emp.ID}')" class="w-full bg-brand text-white font-bold py-3 rounded-2xl shadow">
+            ✓ Liquidar, Pagar y Registrar Egreso en Caja
+          </button>
         </div>` : '';
-      openModal(`Comisiones: ${emp.Nombre}`, `<p class="text-xs text-stone-500">${formatDateAR(desde)} al ${formatDateAR(hasta)} • ${pct}%</p><div class="space-y-1.5 max-h-60 overflow-y-auto pr-1">${rowsHtml}</div>${payBox}`);
-      if (!isEmp && pendientes.length) recalcModalLiq(pct);
+
+      openModal(`Liquidación: ${emp.Nombre}`, `
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-stone-500">
+          <span>${formatDateAR(desde)} al ${formatDateAR(hasta)}</span>
+          <span class="px-2 py-0.5 rounded-full bg-brand-soft text-brand font-bold text-[10px]">${getEmpPayBadgeText(emp)}</span>
+        </div>
+        ${turnosBlock}
+        ${payBox}
+      `);
+
+      if (canPay) recalcModalLiq();
     }
-    function recalcModalLiq(pct) {
-      const fact = [...document.querySelectorAll('.chk-liq-turno:checked')].reduce((s, c) => s + (Number(c.dataset.precio) || 0), 0);
-      const base = Math.round(fact * pct / 100), bonos = Math.max(0, Number(document.getElementById('liq_bonos')?.value) || 0), adel = Math.max(0, Number(document.getElementById('liq_adel')?.value) || 0);
-      document.getElementById('liq_base').textContent = '$' + base.toLocaleString('es-AR');
-      document.getElementById('liq_neto').textContent = '$' + Math.max(0, base + bonos - adel).toLocaleString('es-AR');
+
+    function recalcModalLiq() {
+      if (!_liqCtx) return;
+      const { pct, usaComision, usaDia, usaFijo } = _liqCtx;
+      const fact = usaComision
+        ? [...document.querySelectorAll('.chk-liq-turno:checked')].reduce((s, c) => s + (Number(c.dataset.precio) || 0), 0)
+        : 0;
+      const baseCom = usaComision ? Math.round(fact * pct / 100) : 0;
+
+      const dias = usaDia ? Math.max(0, Number(document.getElementById('liq_dias')?.value) || 0) : 0;
+      const valDia = usaDia ? Math.max(0, Number(document.getElementById('liq_valdia')?.value) || 0) : 0;
+      const montoDias = Math.round(dias * valDia);
+
+      const sueldoFijo = usaFijo ? Math.max(0, Number(document.getElementById('liq_fijo')?.value) || 0) : 0;
+      const bonos = Math.max(0, Number(document.getElementById('liq_bonos')?.value) || 0);
+      const adel = Math.max(0, Number(document.getElementById('liq_adel')?.value) || 0);
+      const neto = Math.max(0, baseCom + montoDias + sueldoFijo + bonos - adel);
+
+      const elDias = document.getElementById('liq_res_dias');
+      if (elDias) elDias.textContent = '$' + montoDias.toLocaleString('es-AR');
+      const elFijo = document.getElementById('liq_res_fijo');
+      if (elFijo) elFijo.textContent = '$' + sueldoFijo.toLocaleString('es-AR');
+      const elCom = document.getElementById('liq_res_com');
+      if (elCom) elCom.textContent = '$' + baseCom.toLocaleString('es-AR');
+      const elNeto = document.getElementById('liq_neto');
+      if (elNeto) elNeto.textContent = '$' + neto.toLocaleString('es-AR');
     }
+
     async function confirmarLiquidacion(empId) {
-      const ids = [...document.querySelectorAll('.chk-liq-turno:checked')].map(c => c.value);
-      if (!ids.length) return showToast('Seleccioná al menos un turno.');
-      const btn = document.getElementById('btnConfirmLiq'); btn.disabled = true; btn.textContent = 'Liquidando...';
+      if (!_liqCtx) return;
+      const ids = _liqCtx.usaComision
+        ? [...document.querySelectorAll('.chk-liq-turno:checked')].map(c => c.value)
+        : [];
+      const dias = _liqCtx.usaDia ? Math.max(0, Number(document.getElementById('liq_dias')?.value) || 0) : 0;
+      const valDia = _liqCtx.usaDia ? Math.max(0, Number(document.getElementById('liq_valdia')?.value) || 0) : 0;
+      const fijo = _liqCtx.usaFijo ? Math.max(0, Number(document.getElementById('liq_fijo')?.value) || 0) : 0;
+      const bonos = Math.max(0, Number(document.getElementById('liq_bonos')?.value) || 0);
+      const adel = Math.max(0, Number(document.getElementById('liq_adel')?.value) || 0);
+
+      if (!ids.length && (dias * valDia) <= 0 && fijo <= 0 && bonos <= 0) {
+        return showToast('Cargá días trabajados, sueldo fijo, bonos o seleccioná al menos un turno.');
+      }
+
+      const btn = document.getElementById('btnConfirmLiq');
+      btn.disabled = true;
+      btn.textContent = 'Liquidando...';
+
       try {
-        const res = await apiPost('liquidarComisiones', { EmpleadoID: empId, Desde: document.getElementById('comDesde').value, Hasta: document.getElementById('comHasta').value, TurnosIDs: ids, Bonos: document.getElementById('liq_bonos').value, Adelantos: document.getElementById('liq_adel').value, MetodoPago: document.getElementById('liq_met').value, Notas: document.getElementById('liq_not').value });
-        closeModal(); await refreshData(); showToast(`Liquidación ${res.data.ID} pagada ✓`);
-      } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = '✓ Liquidar, Pagar y Registrar Egreso en Caja'; }
+        const res = await apiPost('liquidarComisiones', {
+          EmpleadoID: empId,
+          TipoPago: _liqCtx.tipo,
+          Desde: document.getElementById('comDesde').value,
+          Hasta: document.getElementById('comHasta').value,
+          TurnosIDs: ids,
+          DiasTrabajados: dias,
+          ValorDia: valDia,
+          SueldoFijo: fijo,
+          Bonos: bonos,
+          Adelantos: adel,
+          MetodoPago: document.getElementById('liq_met').value,
+          Notas: document.getElementById('liq_not').value
+        });
+        closeModal();
+        await refreshData();
+        showToast(`Liquidación ${res.data.ID} pagada y registrada en Caja ✓`);
+      } catch (e) {
+        showToast(e.message);
+        btn.disabled = false;
+        btn.textContent = '✓ Liquidar, Pagar y Registrar Egreso en Caja';
+      }
     }
-    function buildWaComisionText(empNom, desde, hasta, pct, turnos, base, bonos, adel, neto, liqId = '') {
-      const detalle = turnos.length <= 12 ? '\n\n*Detalle:*\n' + turnos.map(t => `• ${formatDateAR(t.Fecha)} ${t.PacienteNombre} (${t.ServicioNombre}): $${Math.round((Number(t.Precio)||0)*pct/100).toLocaleString('es-AR')}`).join('\n') : `\n• Sesiones: ${turnos.length}`;
-      return `${liqId ? `💸 *RECIBO COMISIONES (${liqId})*` : '📋 *PRE-LIQUIDACIÓN*'} - ${DB.config.nombre_estudio}\n👩‍⚕️ ${empNom}\n📅 ${formatDateAR(desde)} al ${formatDateAR(hasta)}\n📊 Comisión (${pct}%): $${Number(base).toLocaleString('es-AR')}${Number(bonos)>0?`\n➕ Bonos: +$${Number(bonos).toLocaleString('es-AR')}`:''}${Number(adel)>0?`\n➖ Adelantos: -$${Number(adel).toLocaleString('es-AR')}`:''}\n✅ *TOTAL NETO:* $${Number(neto).toLocaleString('es-AR')}${detalle}`;
+
+    function buildWaComisionText(info) {
+      const lineas = [];
+      lineas.push(`${info.codigo && info.codigo !== 'BORRADOR' ? `💸 *RECIBO DE PAGO (${info.codigo})*` : '📋 *PRE-LIQUIDACIÓN*'} - ${DB.config.nombre_estudio}`);
+      lineas.push(`👩‍⚕️ *Integrante:* ${info.empNombre}`);
+      lineas.push(`📅 *Período:* ${formatDateAR(info.desde)} al ${formatDateAR(info.hasta)}`);
+      if (Number(info.montoDias) > 0) {
+        lineas.push(`🗓️ *Días trabajados (${info.dias} × $${Number(info.valorDia).toLocaleString('es-AR')}):* $${Number(info.montoDias).toLocaleString('es-AR')}`);
+      }
+      if (Number(info.sueldoFijo) > 0) {
+        lineas.push(`💼 *Sueldo Fijo:* $${Number(info.sueldoFijo).toLocaleString('es-AR')}`);
+      }
+      if (Number(info.base) > 0 || (info.turnos && info.turnos.length)) {
+        lineas.push(`📊 *Comisiones (${info.pct}%):* $${Number(info.base).toLocaleString('es-AR')}`);
+      }
+      if (Number(info.bonos) > 0) lineas.push(`➕ *Bonos:* +$${Number(info.bonos).toLocaleString('es-AR')}`);
+      if (Number(info.adelantos) > 0) lineas.push(`➖ *Adelantos:* -$${Number(info.adelantos).toLocaleString('es-AR')}`);
+      lineas.push(`✅ *TOTAL NETO:* $${Number(info.neto).toLocaleString('es-AR')}`);
+
+      if (info.turnos && info.turnos.length) {
+        if (info.turnos.length <= 12) {
+          lineas.push('\n*Detalle de sesiones:*');
+          info.turnos.forEach(t => {
+            const com = Math.round((Number(t.Precio) || 0) * info.pct / 100);
+            lineas.push(`• ${formatDateAR(t.Fecha)} ${t.PacienteNombre} (${t.ServicioNombre}): $${com.toLocaleString('es-AR')}`);
+          });
+        } else {
+          lineas.push(`• Sesiones incluidas: ${info.turnos.length}`);
+        }
+      }
+      return lineas.join('\n');
     }
+
     function enviarWaPreLiquidacion(empId) {
-      const emp = DB.empleados.find(e => e.ID === empId), d = document.getElementById('comDesde').value, h = document.getElementById('comHasta').value, pct = Number(emp.ComisionPct) || 0;
-      const t = getTurnosComisionEmpleado(empId, d, h, true), base = Math.round(t.reduce((s, x) => s + (Number(x.Precio) || 0), 0) * pct / 100);
-      window.open(`https://wa.me/${cleanPhone(emp.WhatsApp)}?text=${encodeURIComponent(buildWaComisionText(emp.Nombre, d, h, pct, t, base, 0, 0, base))}`, '_blank');
+      const emp = DB.empleados.find(e => e.ID === empId);
+      const s = getEmpPayScheme(emp);
+      const d = document.getElementById('comDesde').value;
+      const h = document.getElementById('comHasta').value;
+      const turnos = s.usaComision ? getTurnosComisionEmpleado(empId, d, h, true) : [];
+      const base = Math.round(turnos.reduce((acc, x) => acc + (Number(x.Precio) || 0), 0) * s.pct / 100);
+      const txt = buildWaComisionText({
+        codigo: 'BORRADOR', empNombre: emp.Nombre, desde: d, hasta: h,
+        pct: s.pct, turnos, base, dias: 0, valorDia: s.valorDia, montoDias: 0,
+        sueldoFijo: 0, bonos: 0, adelantos: 0, neto: base
+      });
+      window.open(`https://wa.me/${cleanPhone(emp.WhatsApp)}?text=${encodeURIComponent(txt)}`, '_blank');
     }
+
     function enviarWaLiquidacion(liqId) {
-      const l = DB.liquidaciones.find(x => x.ID === liqId), emp = DB.empleados.find(e => e.ID === l.EmpleadoID) || {};
-      let ids = []; try { ids = JSON.parse(l.TurnosIDs || '[]'); } catch (e) {}
-      const t = (DB.turnos || []).filter(x => ids.includes(x.ID));
-      window.open(`https://wa.me/${cleanPhone(emp.WhatsApp || '')}?text=${encodeURIComponent(buildWaComisionText(l.EmpleadoNombre, l.Desde, l.Hasta, l.ComisionPct, t, l.ComisionBase, l.Bonos, l.Adelantos, l.TotalPagado, l.ID))}`, '_blank');
+      const l = DB.liquidaciones.find(x => x.ID === liqId);
+      const emp = DB.empleados.find(e => e.ID === l.EmpleadoID) || {};
+      let ids = [];
+      try { ids = JSON.parse(l.TurnosIDs || '[]'); } catch (e) {}
+      const turnos = (DB.turnos || []).filter(x => ids.includes(x.ID));
+      const txt = buildWaComisionText({
+        codigo: l.ID, empNombre: l.EmpleadoNombre, desde: l.Desde, hasta: l.Hasta,
+        pct: l.ComisionPct, turnos, base: l.ComisionBase,
+        dias: l.DiasTrabajados || 0, valorDia: l.ValorDia || 0, montoDias: l.MontoDias || 0,
+        sueldoFijo: l.SueldoFijo || 0, bonos: l.Bonos || 0, adelantos: l.Adelantos || 0, neto: l.TotalPagado
+      });
+      window.open(`https://wa.me/${cleanPhone(emp.WhatsApp || '')}?text=${encodeURIComponent(txt)}`, '_blank');
     }
+
     function openPrintReceiptWindow(info) {
       const w = window.open('', '_blank', 'width=820,height=900');
-      const rows = info.turnos.map(t => `<tr><td>${formatDateAR(t.Fecha)} ${t.Hora}</td><td>${t.PacienteNombre}</td><td>${t.ServicioNombre}</td><td style="text-align:right">$${Number(t.Precio).toLocaleString('es-AR')}</td><td style="text-align:right"><b>$${Math.round((Number(t.Precio)||0)*info.pct/100).toLocaleString('es-AR')}</b></td></tr>`).join('');
-      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo ${info.codigo}</title><style>body{font-family:Arial,sans-serif;color:#241e1b;padding:28px;max-width:760px;margin:auto}.head{display:flex;justify-content:space-between;border-bottom:2px solid ${DB.config.color_primario||'#d95f3c'};padding-bottom:12px;margin-bottom:18px}h1{margin:0;font-size:22px;color:${DB.config.color_primario||'#d95f3c'}}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12px}th,td{border-bottom:1px solid #e7e5e4;padding:8px 6px;text-align:left}th{background:#faf7f4}.totals{width:280px;margin-left:auto;font-size:13px;line-height:1.8}.totals div{display:flex;justify-content:space-between}.neto{font-size:17px;font-weight:bold;border-top:2px solid #241e1b;padding-top:6px;margin-top:6px}.firmas{display:flex;justify-content:space-between;margin-top:60px;font-size:12px;text-align:center}.firmas div{width:42%;border-top:1px solid #78716c;padding-top:6px}@media print{.no-print{display:none}}</style></head><body><div class="head"><div><h1>${DB.config.nombre_estudio||'Panacea'}</h1><small>${DB.config.direccion||''}</small></div><div style="text-align:right"><b>${info.titulo}</b><br/><small>${info.codigo} • ${formatDateAR(info.fechaPago)}</small></div></div><p style="font-size:13px"><b>Profesional:</b> ${info.empNombre} | <b>Período:</b> ${formatDateAR(info.desde)} al ${formatDateAR(info.hasta)} | <b>Comisión:</b> ${info.pct}% | <b>Medio:</b> ${info.metodo}</p><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th style="text-align:right">Precio</th><th style="text-align:right">Comisión</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Sin detalle</td></tr>'}</tbody></table><div class="totals"><div><span>Facturación:</span><span>$${Number(info.facturacion).toLocaleString('es-AR')}</span></div><div><span>Comisión (${info.pct}%):</span><span>$${Number(info.base).toLocaleString('es-AR')}</span></div><div><span>Bonos:</span><span>+$${Number(info.bonos).toLocaleString('es-AR')}</span></div><div><span>Adelantos:</span><span>-$${Number(info.adelantos).toLocaleString('es-AR')}</span></div><div class="neto"><span>TOTAL NETO:</span><span>$${Number(info.neto).toLocaleString('es-AR')}</span></div></div><div class="firmas"><div>Firma Administración</div><div>Firma (${info.empNombre})</div></div><div class="no-print" style="text-align:center;margin-top:24px"><button onclick="window.print()" style="padding:10px 22px;background:#241e1b;color:#fff;border:0;border-radius:10px;font-weight:bold">Imprimir / PDF</button></div></body></html>`);
+      const rows = (info.turnos || []).map(t => `
+        <tr>
+          <td>${formatDateAR(t.Fecha)} ${t.Hora}</td>
+          <td>${t.PacienteNombre}</td>
+          <td>${t.ServicioNombre}</td>
+          <td style="text-align:right">$${Number(t.Precio).toLocaleString('es-AR')}</td>
+          <td style="text-align:right"><b>$${Math.round((Number(t.Precio) || 0) * info.pct / 100).toLocaleString('es-AR')}</b></td>
+        </tr>`).join('');
+
+      const tableHtml = (info.turnos && info.turnos.length)
+        ? `<table><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th style="text-align:right">Precio</th><th style="text-align:right">Comisión</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<p style="font-size:12px;color:#57534e;background:#faf7f4;padding:10px 12px;border-radius:8px;margin:16px 0">Liquidación sin sesiones comisionadas en el período (${info.tipoPago || 'Jornada / Fijo'}).</p>`;
+
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo ${info.codigo}</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#241e1b;padding:28px;max-width:760px;margin:auto}
+          .head{display:flex;justify-content:space-between;border-bottom:2px solid ${DB.config.color_primario || '#d95f3c'};padding-bottom:12px;margin-bottom:18px}
+          h1{margin:0;font-size:22px;color:${DB.config.color_primario || '#d95f3c'}}
+          table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12px}
+          th,td{border-bottom:1px solid #e7e5e4;padding:8px 6px;text-align:left}
+          th{background:#faf7f4;font-size:11px;text-transform:uppercase}
+          .totals{width:320px;margin-left:auto;font-size:13px;line-height:1.85}
+          .totals div{display:flex;justify-content:space-between}
+          .neto{font-size:17px;font-weight:bold;border-top:2px solid #241e1b;padding-top:6px;margin-top:6px}
+          .firmas{display:flex;justify-content:space-between;margin-top:60px;font-size:12px;text-align:center}
+          .firmas div{width:42%;border-top:1px solid #78716c;padding-top:6px}
+          @media print{.no-print{display:none}}
+        </style></head><body>
+        <div class="head">
+          <div><h1>${DB.config.nombre_estudio || 'Panacea'}</h1><small>${DB.config.direccion || ''}</small></div>
+          <div style="text-align:right"><b>${info.titulo}</b><br/><small>${info.codigo} • ${formatDateAR(info.fechaPago)}</small></div>
+        </div>
+        <p style="font-size:13px;line-height:1.6">
+          <b>Integrante:</b> ${info.empNombre} &nbsp;|&nbsp; <b>Modalidad:</b> ${info.tipoPago || 'Comisión'}<br/>
+          <b>Período:</b> ${formatDateAR(info.desde)} al ${formatDateAR(info.hasta)} &nbsp;|&nbsp; <b>Medio de pago:</b> ${info.metodo}
+        </p>
+        ${tableHtml}
+        <div class="totals">
+          ${Number(info.montoDias) > 0 ? `<div><span>Días trabajados (${info.dias} × $${Number(info.valorDia).toLocaleString('es-AR')}):</span><span>$${Number(info.montoDias).toLocaleString('es-AR')}</span></div>` : ''}
+          ${Number(info.sueldoFijo) > 0 ? `<div><span>Sueldo Fijo:</span><span>$${Number(info.sueldoFijo).toLocaleString('es-AR')}</span></div>` : ''}
+          ${(Number(info.base) > 0 || (info.turnos && info.turnos.length)) ? `<div><span>Comisiones (${info.pct}% sobre $${Number(info.facturacion).toLocaleString('es-AR')}):</span><span>$${Number(info.base).toLocaleString('es-AR')}</span></div>` : ''}
+          ${Number(info.bonos) > 0 ? `<div><span>Bonos / Premios:</span><span>+$${Number(info.bonos).toLocaleString('es-AR')}</span></div>` : ''}
+          ${Number(info.adelantos) > 0 ? `<div><span>Adelantos / Descuentos:</span><span>-$${Number(info.adelantos).toLocaleString('es-AR')}</span></div>` : ''}
+          <div class="neto"><span>TOTAL NETO:</span><span>$${Number(info.neto).toLocaleString('es-AR')}</span></div>
+        </div>
+        ${info.notas ? `<p style="font-size:12px;color:#57534e;margin-top:14px"><b>Observaciones:</b> ${info.notas}</p>` : ''}
+        <div class="firmas"><div>Firma Dirección / Administración</div><div>Firma Conforme (${info.empNombre})</div></div>
+        <div class="no-print" style="text-align:center;margin-top:28px"><button onclick="window.print()" style="padding:10px 22px;background:#241e1b;color:#fff;border:0;border-radius:10px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></div>
+      </body></html>`);
       w.document.close();
     }
+
     function imprimirPreLiquidacion(empId) {
-      const emp = DB.empleados.find(e => e.ID === empId), d = document.getElementById('comDesde').value, h = document.getElementById('comHasta').value, pct = Number(emp.ComisionPct) || 0;
-      const t = getTurnosComisionEmpleado(empId, d, h, true), fact = t.reduce((s, x) => s + (Number(x.Precio) || 0), 0), base = Math.round(fact * pct / 100);
-      openPrintReceiptWindow({ titulo: 'PRE-LIQUIDACIÓN', codigo: 'BORRADOR', fechaPago: toLocalISO(new Date()), empNombre: emp.Nombre, desde: d, hasta: h, pct, metodo: 'Pendiente', turnos: t, facturacion: fact, base, bonos: 0, adelantos: 0, neto: base });
+      const emp = DB.empleados.find(e => e.ID === empId);
+      const s = getEmpPayScheme(emp);
+      const d = document.getElementById('comDesde').value;
+      const h = document.getElementById('comHasta').value;
+      const turnos = s.usaComision ? getTurnosComisionEmpleado(empId, d, h, true) : [];
+      const fact = turnos.reduce((acc, x) => acc + (Number(x.Precio) || 0), 0);
+      const base = Math.round(fact * s.pct / 100);
+      openPrintReceiptWindow({
+        titulo: 'PRE-LIQUIDACIÓN (BORRADOR)', codigo: 'BORRADOR', fechaPago: toLocalISO(new Date()),
+        empNombre: emp.Nombre, tipoPago: s.tipo, desde: d, hasta: h, pct: s.pct, metodo: 'Pendiente',
+        turnos, facturacion: fact, base, dias: 0, valorDia: s.valorDia, montoDias: 0,
+        sueldoFijo: 0, bonos: 0, adelantos: 0, neto: base, notas: ''
+      });
     }
+
     function imprimirReciboHistorico(liqId) {
-      const l = DB.liquidaciones.find(x => x.ID === liqId); let ids = []; try { ids = JSON.parse(l.TurnosIDs || '[]'); } catch (e) {}
-      openPrintReceiptWindow({ titulo: 'RECIBO PAGADO', codigo: l.ID, fechaPago: l.FechaPago, empNombre: l.EmpleadoNombre, desde: l.Desde, hasta: l.Hasta, pct: l.ComisionPct, metodo: l.MetodoPago, turnos: (DB.turnos || []).filter(t => ids.includes(t.ID)), facturacion: l.FacturacionTotal, base: l.ComisionBase, bonos: l.Bonos, adelantos: l.Adelantos, neto: l.TotalPagado });
+      const l = DB.liquidaciones.find(x => x.ID === liqId);
+      let ids = [];
+      try { ids = JSON.parse(l.TurnosIDs || '[]'); } catch (e) {}
+      openPrintReceiptWindow({
+        titulo: 'RECIBO DE LIQUIDACIÓN PAGADA', codigo: l.ID, fechaPago: l.FechaPago,
+        empNombre: l.EmpleadoNombre, tipoPago: l.TipoPago || 'Solo Comisión',
+        desde: l.Desde, hasta: l.Hasta, pct: l.ComisionPct, metodo: l.MetodoPago,
+        turnos: (DB.turnos || []).filter(t => ids.includes(t.ID)),
+        facturacion: l.FacturacionTotal, base: l.ComisionBase,
+        dias: l.DiasTrabajados || 0, valorDia: l.ValorDia || 0, montoDias: l.MontoDias || 0,
+        sueldoFijo: l.SueldoFijo || 0, bonos: l.Bonos || 0, adelantos: l.Adelantos || 0,
+        neto: l.TotalPagado, notas: l.Notas || ''
+      });
     }
 
     // ========================================================================
     // 6. EQUIPO
     // ========================================================================
+    // ========================================================================
+    // 6. EQUIPO (ROLES, PINS Y MODALIDAD DE PAGO)
+    // ========================================================================
     function renderEquipo() {
       const isDuena = SESSION.user.Rol === 'Dueña';
       document.getElementById('btnAddEmpleado').classList.toggle('hidden', !isDuena);
-      document.getElementById('equipoList').innerHTML = (DB.empleados || []).map(e => `
-        <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
-          <div class="flex justify-between items-start gap-2">
-            <div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${e.Rol}</span><h3 class="font-bold text-sm mt-1">${e.Nombre}</h3><p class="text-xs text-stone-500">${e.Especialidad || ''}</p><p class="text-[11px] text-stone-400 mt-1">📱 ${e.WhatsApp || '-'} ${e.Email ? '• ✉️ ' + e.Email : ''}</p></div>
-            <div class="text-right shrink-0"><p class="text-[10px] uppercase text-stone-400 font-bold">Comisión</p><p class="text-lg font-extrabold">${Number(e.ComisionPct) || 0}%</p>${isDuena ? `<p class="text-[10px] text-stone-400">PIN: ${e.Pin}</p>` : ''}</div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
-            ${e.Rol !== 'Secretaria' ? `<button onclick="switchTab('Comisiones')" class="px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-[11px] font-bold">Comisiones →</button>` : ''}
-            ${e.WhatsApp ? `<a href="https://wa.me/${cleanPhone(e.WhatsApp)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA</a>` : ''}
-            ${isDuena ? `<button onclick="openModalEmpleado('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>` : ''}
-            ${isDuena && e.ID !== SESSION.user.ID ? `<button onclick="delEmpleado('${e.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Eliminar</button>` : ''}
-          </div>
-        </div>`).join('');
+      document.getElementById('equipoList').innerHTML = (DB.empleados || []).map(e => {
+        const s = getEmpPayScheme(e);
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-stone-200/70 shadow-sm space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand">${e.Rol}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${s.tipo}</span>
+                <h3 class="font-bold text-stone-900 text-sm mt-1">${e.Nombre}</h3>
+                <p class="text-xs text-stone-500">${e.Especialidad || ''}</p>
+                <p class="text-[11px] text-stone-400 mt-1">📱 ${e.WhatsApp || '-'} ${e.Email ? '• ✉️ ' + e.Email : ''}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] uppercase text-stone-400 font-bold">Esquema</p>
+                <p class="text-xs font-extrabold text-stone-900 mt-0.5">${getEmpPayBadgeText(e)}</p>
+                ${isDuena ? `<p class="text-[10px] text-stone-400 mt-0.5">PIN: ${e.Pin}</p>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-100">
+              <button onclick="switchTab('Comisiones')" class="px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-[11px] font-bold">Liquidar →</button>
+              ${e.WhatsApp ? `<a href="https://wa.me/${cleanPhone(e.WhatsApp)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">WA</a>` : ''}
+              ${isDuena ? `<button onclick="openModalEmpleado('${e.ID}')" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-bold">Editar</button>` : ''}
+              ${isDuena && e.ID !== SESSION.user.ID ? `<button onclick="delEmpleado('${e.ID}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">Eliminar</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
     }
+
     function openModalEmpleado(id = '') {
       const e = (DB.empleados || []).find(x => x.ID === id) || {};
+      const tipo = e.TipoPago || (Number(e.ComisionPct) > 0 ? 'Solo Comisión' : 'Por Día');
       openModal(id ? 'Editar Integrante' : 'Nueva Profesional / Secretaria', `
-        <input type="hidden" id="me_id" value="${e.ID || ''}"/><input id="me_nom" value="${e.Nombre || ''}" placeholder="Nombre *" class="w-full rounded-xl border p-2.5 text-sm"/>
-        <div class="grid grid-cols-2 gap-2"><select id="me_rol" class="w-full rounded-xl border p-2.5 text-sm bg-white"><option ${e.Rol==='Empleada'?'selected':''}>Empleada</option><option ${e.Rol==='Secretaria'?'selected':''}>Secretaria</option><option ${e.Rol==='Dueña'?'selected':''}>Dueña</option></select><input id="me_esp" value="${e.Especialidad || ''}" placeholder="Especialidad" class="w-full rounded-xl border p-2.5 text-sm"/></div>
-        <div class="grid grid-cols-2 gap-2"><input id="me_wa" value="${e.WhatsApp || ''}" placeholder="WhatsApp" class="w-full rounded-xl border p-2.5 text-sm"/><input id="me_email" value="${e.Email || ''}" placeholder="Email" class="w-full rounded-xl border p-2.5 text-sm"/></div>
-        <div class="grid grid-cols-3 gap-2"><div><label class="text-[11px] font-semibold">PIN</label><input id="me_pin" value="${e.Pin || ''}" class="w-full rounded-xl border p-2 text-sm"/></div><div><label class="text-[11px] font-semibold">% Com.</label><input id="me_com" type="number" value="${e.ComisionPct || 0}" class="w-full rounded-xl border p-2 text-sm"/></div><div><label class="text-[11px] font-semibold">Activo</label><select id="me_act" class="w-full rounded-xl border p-2 text-sm bg-white"><option ${e.Activo!=='NO'?'selected':''}>SI</option><option ${e.Activo==='NO'?'selected':''}>NO</option></select></div></div>
-        <button onclick="saveEmpleado()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar</button>
-      `);
-    }
-    async function saveEmpleado() { try { await apiPost('guardarEmpleado', { ID: document.getElementById('me_id').value, Nombre: document.getElementById('me_nom').value, Rol: document.getElementById('me_rol').value, Especialidad: document.getElementById('me_esp').value, WhatsApp: document.getElementById('me_wa').value, Email: document.getElementById('me_email').value, Pin: document.getElementById('me_pin').value, ComisionPct: document.getElementById('me_com').value, Activo: document.getElementById('me_act').value }); closeModal(); await refreshData(); } catch (e) { showToast(e.message); } }
-    async function delEmpleado(id) { if (!confirm('¿Eliminar?')) return; try { await apiPost('eliminarEmpleado', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); } }
+        <input type="hidden" id="me_id" value="${e.ID || ''}"/>
+        <input id="me_nom" value="${e.Nombre || ''}" placeholder="Nombre Completo *" class="w-full rounded-xl border p-2.5 text-sm"/>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="me_rol" class="w-full rounded-xl border p-2.5 text-sm bg-white">
+            <option ${e.Rol === 'Empleada' ? 'selected' : ''}>Empleada</option>
+            <option ${e.Rol === 'Secretaria' ? 'selected' : ''}>Secretaria</option>
+            <option ${e.Rol === 'Dueña' ? 'selected' : ''}>Dueña</option>
+          </select>
+          <input id="me_esp" value="${e.Especialidad || ''}" placeholder="Especialidad" class="w-full rounded-xl border p-2.5 text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="me_wa" value="${e.WhatsApp || ''}" placeholder="WhatsApp" class="w-full rounded-xl border p-2.5 text-sm"/>
+          <input id="me_email" value="${e.Email || ''}" placeholder="Email" class="w-full rounded-xl border p-2.5 text-sm"/>
+        </div>
 
+        <div class="bg-brand-soft/60 border border-orange-200/70 rounded-2xl p-3 space-y-2.5">
+          <div>
+            <label class="text-[11px] font-extrabold text-brand block mb-1">Modalidad de Pago</label>
+            <select id="me_tipo_pago" onchange="toggleEmpPayFields()" class="w-full rounded-xl border p-2 text-sm bg-white font-semibold">
+              <option value="Solo Comisión" ${tipo === 'Solo Comisión' ? 'selected' : ''}>Solo Comisión (% por tratamiento)</option>
+              <option value="Por Día" ${tipo === 'Por Día' ? 'selected' : ''}>Por Día Trabajado (sin comisión)</option>
+              <option value="Día + Comisión" ${tipo === 'Día + Comisión' ? 'selected' : ''}>Mixto: Día Trabajado + Comisión si hace trabajos</option>
+              <option value="Sueldo Fijo" ${tipo === 'Sueldo Fijo' ? 'selected' : ''}>Sueldo Fijo (sin comisión)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div id="me_wrap_valdia">
+              <label class="text-[11px] font-semibold block mb-0.5">Valor del Día ($)</label>
+              <input id="me_valdia" type="number" min="0" value="${e.ValorDia || 0}" class="w-full rounded-xl border p-2 text-sm bg-white"/>
+            </div>
+            <div id="me_wrap_com">
+              <label class="text-[11px] font-semibold block mb-0.5">% Comisión</label>
+              <input id="me_com" type="number" min="0" max="100" value="${e.ComisionPct || 0}" class="w-full rounded-xl border p-2 text-sm bg-white"/>
+            </div>
+            <div id="me_wrap_fijo" class="col-span-2">
+              <label class="text-[11px] font-semibold block mb-0.5">Sueldo Fijo ($)</label>
+              <input id="me_fijo" type="number" min="0" value="${e.SueldoFijo || 0}" class="w-full rounded-xl border p-2 text-sm bg-white"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] font-semibold">PIN de acceso</label><input id="me_pin" value="${e.Pin || ''}" class="w-full rounded-xl border p-2 text-sm"/></div>
+          <div><label class="text-[11px] font-semibold">Activo</label><select id="me_act" class="w-full rounded-xl border p-2 text-sm bg-white"><option ${e.Activo !== 'NO' ? 'selected' : ''}>SI</option><option ${e.Activo === 'NO' ? 'selected' : ''}>NO</option></select></div>
+        </div>
+        <button onclick="saveEmpleado()" class="w-full bg-brand text-white font-bold py-3 rounded-2xl">Guardar Integrante</button>
+      `);
+      toggleEmpPayFields();
+    }
+
+    function toggleEmpPayFields() {
+      const tipo = document.getElementById('me_tipo_pago')?.value || 'Solo Comisión';
+      document.getElementById('me_wrap_valdia')?.classList.toggle('hidden', !(tipo === 'Por Día' || tipo === 'Día + Comisión'));
+      document.getElementById('me_wrap_com')?.classList.toggle('hidden', !(tipo === 'Solo Comisión' || tipo === 'Día + Comisión'));
+      document.getElementById('me_wrap_fijo')?.classList.toggle('hidden', tipo !== 'Sueldo Fijo');
+    }
+
+    async function saveEmpleado() {
+      try {
+        await apiPost('guardarEmpleado', {
+          ID: document.getElementById('me_id').value,
+          Nombre: document.getElementById('me_nom').value,
+          Rol: document.getElementById('me_rol').value,
+          Especialidad: document.getElementById('me_esp').value,
+          WhatsApp: document.getElementById('me_wa').value,
+          Email: document.getElementById('me_email').value,
+          Pin: document.getElementById('me_pin').value,
+          TipoPago: document.getElementById('me_tipo_pago').value,
+          ValorDia: document.getElementById('me_valdia').value,
+          ComisionPct: document.getElementById('me_com').value,
+          SueldoFijo: document.getElementById('me_fijo').value,
+          Activo: document.getElementById('me_act').value
+        });
+        closeModal();
+        await refreshData();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function delEmpleado(id) {
+      if (!confirm('¿Eliminar?')) return;
+      try { await apiPost('eliminarEmpleado', { ID: id }); await refreshData(); } catch (e) { showToast(e.message); }
+    }
     // ========================================================================
     // 7. STOCK, PROVEEDORES Y MINI-TIENDA
     // ========================================================================
@@ -1398,7 +1911,7 @@
       'alias_pago','titular_pago','direccion','horarios_texto','obras_sociales','hora_inicio','hora_fin','intervalo_min',
       'puntos_para_premio','texto_premio','activar_asesor','activar_tienda','permitir_reprogramacion','horas_min_reprogramacion',
       'puntos_referida','texto_referida','umbral_amarillo_ausencias','umbral_rojo_ausencias',
-      'mp_activo','mp_permitir_pago_total','mp_url_retorno','mp_access_token'
+      'mp_activo','mp_permitir_pago_total','mp_url_retorno','mp_access_token', 'mp_activo','mp_permitir_pago_total','mp_url_retorno','mp_access_token','tamano_fuente'
     ];
 
     function renderConfig() {
@@ -1406,6 +1919,7 @@
       CFG_KEYS.forEach(k => { const el = document.getElementById('cfg_' + k); if (el && c[k] !== undefined) el.value = c[k]; });
       document.getElementById('mpTokenFieldWrap').classList.toggle('hidden', SESSION.user.Rol !== 'Dueña');
       document.getElementById('cfgStaffContacts').innerHTML = (DB.empleados || []).map(e => `<div class="flex items-center justify-between bg-stone-50 rounded-2xl p-3 text-xs"><div><p class="font-bold">${e.Nombre} <span class="text-stone-400 font-normal">(${e.Rol})</span></p><p class="text-[11px] text-stone-500">WA: ${e.WhatsApp || '-'} • Email: ${e.Email || '-'}</p></div>${SESSION.user.Rol==='Dueña'?`<button onclick="openModalEmpleado('${e.ID}')" class="px-2.5 py-1 rounded-lg bg-white border font-bold">Editar</button>`:''}</div>`).join('');
+      highlightFontScaleBtn(c.tamano_fuente || '1');
     }
     async function saveConfig() {
       const btn = document.getElementById('btnSaveConfig'); btn.disabled = true; btn.textContent = 'Guardando...';
