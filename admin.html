@@ -450,7 +450,7 @@
     // ========================================================================
     // CONFIGURACIÓN: PEGÁ AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (/exec)
     // ========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw4FRTt6sIAfCFig9Gn9sKhnw7_Vjc1YlthyqVZ2CRJu0FF2ud3M_80yxaSWX5anxv8/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzxPRvtMbt5y7XBOtJ8o7OyGZZLnDjeQ0ajkEFYFaGU2Jlv2MSlOGjubgxTXIEMLWOp/exec';
 
     let SESSION = { pin: '', user: null };
     let DB = {};
@@ -580,7 +580,6 @@
             { id: 'Servicios', label: 'Servicios & Eq.', icon: 'sparkles' },
             { id: 'Config', label: 'Config', icon: 'settings' }
           ];
-      document.getElementById('btnBloqueoAgenda').classList.toggle('hidden', role === 'Empleada');
       document.getElementById('adminNav').innerHTML = tabs.map(t => `<button id="navBtn_${t.id}" onclick="switchTab('${t.id}')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition"><i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i> ${t.label}</button>`).join('');
       lucide.createIcons();
     }
@@ -640,9 +639,12 @@
       document.getElementById('kpiPend').textContent = turnos.filter(t => t.Estado === 'Pendiente Seña' || t.Estado === 'Pendiente Pago MP').length;
       document.getElementById('kpiConf').textContent = turnos.filter(t => t.Estado === 'Confirmado').length;
 
-      const blqActivos = (DB.bloqueos || []).filter(b => b.Activo === 'SI' && b.FechaFin >= hoy);
+      const blqActivos = (DB.bloqueos || []).filter(b =>
+        b.Activo === 'SI' && b.FechaFin >= hoy &&
+        (!isEmp || b.EmpleadoID === SESSION.user.ID || b.EmpleadoID === 'TODOS' || !b.EmpleadoID)
+      );
       const blqBanner = document.getElementById('bloqueosBanner');
-      if (blqActivos.length && !isEmp) {
+      if (blqActivos.length) {
         blqBanner.classList.remove('hidden');
         document.getElementById('bloqueosSummary').textContent = `🚫 ${blqActivos.length} bloqueo(s) próximos (ej: ${blqActivos[0].Motivo} el ${formatDateAR(blqActivos[0].FechaInicio)})`;
       } else { blqBanner.classList.add('hidden'); }
@@ -898,12 +900,23 @@
     }
 
     function openModalBloqueos() {
-      const emps = `<option value="TODOS|Todo el Centro">Todo el Centro (Feriado/Cerrado)</option>` + (DB.empleados || []).filter(e => e.Rol !== 'Secretaria').map(e => `<option value="${e.ID}|${e.Nombre}">${e.Nombre}</option>`).join('');
-      const listHtml = (DB.bloqueos || []).map(b => `
-        <div class="bg-stone-50 rounded-2xl p-3 flex justify-between items-center text-xs">
-          <div><p class="font-bold text-stone-900">${b.Motivo} (${b.EmpleadoNombre || 'Todo el Centro'})</p><p class="text-[11px] text-stone-500">${formatDateAR(b.FechaInicio)} al ${formatDateAR(b.FechaFin)} ${b.HoraInicio ? `• ${b.HoraInicio} a ${b.HoraFin} hs` : '• Día completo'}</p></div>
-          <button onclick="delBloqueo('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-red-50 text-red-600 font-bold">Quitar</button>
-        </div>`).join('') || '<p class="text-xs text-stone-400">Sin bloqueos cargados.</p>';
+      const isEmp = SESSION.user.Rol === 'Empleada';
+      const emps = isEmp
+        ? `<option value="${SESSION.user.ID}|${SESSION.user.Nombre}">${SESSION.user.Nombre} (Mi Agenda)</option>`
+        : `<option value="TODOS|Todo el Centro">Todo el Centro (Feriado/Cerrado)</option>` + (DB.empleados || []).filter(e => e.Rol !== 'Secretaria').map(e => `<option value="${e.ID}|${e.Nombre}">${e.Nombre}</option>`).join('');
+
+      const visibles = (DB.bloqueos || []).filter(b =>
+        !isEmp || b.EmpleadoID === SESSION.user.ID || b.EmpleadoID === 'TODOS' || !b.EmpleadoID
+      );
+
+      const listHtml = visibles.map(b => {
+        const canDel = !isEmp || b.EmpleadoID === SESSION.user.ID;
+        return `
+          <div class="bg-stone-50 rounded-2xl p-3 flex justify-between items-center text-xs">
+            <div><p class="font-bold text-stone-900">${b.Motivo} (${b.EmpleadoNombre || 'Todo el Centro'})</p><p class="text-[11px] text-stone-500">${formatDateAR(b.FechaInicio)} al ${formatDateAR(b.FechaFin)} ${b.HoraInicio ? `• ${b.HoraInicio} a ${b.HoraFin} hs` : '• Día completo'}</p></div>
+            ${canDel ? `<button onclick="delBloqueo('${b.ID}')" class="px-2.5 py-1 rounded-xl bg-red-50 text-red-600 font-bold">Quitar</button>` : `<span class="text-[10px] font-bold text-stone-400">Centro</span>`}
+          </div>`;
+      }).join('') || '<p class="text-xs text-stone-400">Sin bloqueos cargados.</p>';
       openModal('Bloqueo Rápido de Agenda', `
         <div class="bg-brand-soft/60 p-3.5 rounded-2xl space-y-2.5 border border-orange-200/60">
           <div class="grid grid-cols-2 gap-2">
